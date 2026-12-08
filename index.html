@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charcuterie maison</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#231f20">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE : atelier de boucher, direct et pratique.
+   IDEA : l'ardoise et le ticket de balance de la boucherie.
+   PICTURE : le calculateur lui-même, avec le total en grand.
+   COLOUR and TYPE : blanc, rouge boucherie, anthracite ; Barlow Condensed + Barlow.
+   LAYOUT : choix en haut, liste d'achat, puis une fiche par recette. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1d1a1a,#f2ece9);--mute:light-dark(#6b6463,#b3aaa7);--red:light-dark(#b3201a,#ff6a5c);--card:light-dark(#f6f1ef,#211b1c);--line:light-dark(#e3d9d5,#3a3031);--slate:light-dark(#231f20,#0b0909)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--slate);color:#f6efe9;padding:22px 0 26px}
+.top h1{font-size:clamp(34px,6vw,50px);font-weight:800}
+.top p{margin:6px 0 0;color:#cfc4bf;max-width:60ch}
+.tot{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.tot div{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:#cfc4bf}
+.tot b{display:block;font-size:clamp(30px,5vw,42px);color:#fff;font-weight:800;line-height:1}
+.tot b.r{color:#ff8a7e}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Charcuterie maison</h1>
+  <p>Coche ce que tu veux fabriquer, choisis le nombre de pièces : tu obtiens la liste d'achat, les recettes au gramme près et le prix de revient.</p>
+
+</div></header>
+
+<style>
+.choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:20px 0}
+.c{background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px 14px 12px}
+.c.on{border-color:var(--red)}
+.c h3{font-size:24px;font-weight:700}
+.c small{color:var(--mute);font-size:13.5px}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.row button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:600}
+.row input{width:84px;height:44px;text-align:center;font-size:18px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row span{color:var(--mute);font-size:14px}
+.opt{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14.5px}
+.opt label{display:flex;align-items:center;gap:6px;min-height:32px}
+.opt input{width:18px;height:18px;flex:none;accent-color:var(--red)}
+
+.c{display:grid;grid-template-columns:1fr auto;column-gap:10px}
+.c>.row,.c>.opt,.c>.pc{grid-column:1/-1}
+.ic{width:96px;height:58px}
+.pc{margin:8px 0 0;font-size:14.5px;color:var(--mute)}.pc b{color:var(--ink)}
+.etal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px;background:linear-gradient(#7a5338,#5e3f2a);border-radius:14px;padding:10px 12px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.etal svg{width:100%;height:auto;opacity:.35;transition:opacity .2s}
+.etal svg.on{opacity:1}
+@media(min-width:760px){.etal{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.fh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fh svg{width:150px;height:90px;flex:none;background:var(--card);border-radius:12px}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pr div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px;color:var(--mute)}
+.pr b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;color:var(--red);line-height:1.1}
+
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:18px 0}
+@media(min-width:640px){.tuiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 8px 12px;color:var(--ink);min-height:44px}
+.t svg{width:100%;max-width:150px;height:auto}
+.t span{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:19px;line-height:1.1;text-align:center}
+.t[aria-pressed=true]{border-color:var(--red)}
+.t::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.t[aria-pressed=true]::after{border-color:var(--red);background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.q{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;border-top:1px solid var(--line);padding:12px 0}
+.q h3{font-size:22px;font-weight:700}
+.tot2{display:flex;flex-wrap:wrap;gap:8px 28px;background:var(--slate);color:#cfc4bf;border-radius:14px;padding:14px 18px;margin:14px 0 6px;font-size:14.5px}
+.tot2 b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,5vw,38px);color:#fff;line-height:1}
+.tot2 b.r{color:#ff8a7e}
+
+.px{background:var(--card);border-radius:12px;padding:6px 14px;margin:6px 0}
+.px summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--red)}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.pl span{flex:1}
+.pl input{width:90px;height:44px;font-size:16px;text-align:right;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+.mode{color:var(--mute);font-size:14.5px;margin:0 0 4px}
+
+.ep{border:3px solid var(--red);border-radius:16px;padding:14px;margin:16px 0 8px;background:var(--card)}
+.ep h3{font-size:24px;font-weight:800;margin-bottom:10px}
+.ep h3 em{font-style:normal;color:var(--red)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.seg{grid-template-columns:minmax(0,1fr)}}
+.seg button{position:relative;text-align:left;min-height:72px;padding:12px 44px 12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.seg button b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;line-height:1.1}
+.seg button small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.seg button::before{content:"";position:absolute;right:12px;top:14px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.seg button[aria-pressed=true]{border-color:var(--red);background:light-dark(#fdeceb,#3a1c1a)}
+.seg button[aria-pressed=true]::before{border:7px solid var(--red)}
+.cons{margin-top:12px;padding:12px;border-radius:12px;background:var(--slate);color:#f2ece9;font-size:15.5px}
+.cons b{color:#ff9d92}
+.cons label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;color:#cfc4bf;font-size:14px}
+.cons input{width:80px;height:40px;font-size:16px;text-align:right;border-radius:8px;border:1px solid #5a4e4f;background:#141011;color:#fff;padding:0 8px}
+
+.inv{margin:4px 0 8px;border-radius:16px;background:var(--slate);color:#f2ece9;overflow:hidden}
+.inv>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:12px 16px;border:0;background:none;color:#fff;text-align:left;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.15}
+.inv>button::after{content:"+";font-size:30px;color:#ff8a7e}
+.inv>button[aria-expanded=true]::after{content:"−"}
+.invb{padding:0 16px 16px}
+.invb p{margin:0 0 10px;color:#cfc4bf;font-size:14.5px}
+.invb .kg{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.invb input[type=number]{width:90px;height:44px;font-size:17px;text-align:right;border-radius:10px;border:1px solid #5a4e4f;background:#141011;color:#fff;padding:0 8px}
+.invl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:12px}
+.invl label{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border-radius:10px;background:#141011;font-size:15px}
+.invl input{width:20px;height:20px;flex:none;accent-color:#ff6a5c}
+.invl svg{width:46px;height:28px;flex:none}
+.invgo{min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.invr{margin-top:12px;padding:10px 12px;border-radius:10px;background:#141011;font-size:15px}
+.invr b{color:#ff9d92}
+
+.fo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--card)}
+.fo span{font-weight:700;font-size:17px}
+.fo small{flex-basis:100%;color:var(--mute);font-size:13.5px}
+.seg3{display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden}
+.seg3 button{min-height:44px;min-width:76px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font-weight:700;font-size:16px}
+.seg3 button+button{border-left:2px solid var(--red)}
+.seg3 button[aria-pressed=true]{background:var(--red);color:#fff}
+
+.tv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:var(--red);color:#fff}
+.tv span{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.1}
+.tv small{display:block;font-family:Barlow,sans-serif;font-size:15px;font-weight:500;opacity:.9}
+.tv b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(32px,8vw,40px);font-weight:800;white-space:nowrap;line-height:1}
+
+.tvr td{white-space:nowrap;background:#c8ff2e;color:#141011;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;padding:10px 12px;border:0}
+.tvr td:first-child{border-radius:10px 0 0 10px}.tvr td:last-child{border-radius:0 10px 10px 0}
+.gh{font-family:"Barlow Condensed",sans-serif;font-size:19px;margin:14px 0 8px}
+
+.lk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#c8ff2e;color:#141011;font-size:15px}
+.lk button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #141011;background:transparent;color:#141011;font-weight:700}
+.raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
+</style>
+<main class="wrap">
+  <section class="tuiles" id="choix" aria-label="Choix des produits"></section>
+  <section id="epb"></section>
+  <section id="inv"></section>
+  <section id="qte"></section>
+
+<style>
+.blk{border-top:3px solid var(--ink);padding:18px 0 8px}
+.blk:empty{display:none}
+.blk h2{font-size:clamp(28px,4.5vw,38px);font-weight:800}
+.blk h2 em{font-style:normal;color:var(--red)}
+.sub{color:var(--mute);margin:4px 0 12px;font-size:14.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 34px}
+.grid2 h3{font-size:19px;font-weight:700;margin:12px 0 4px;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.copy{margin-top:12px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600}
+.vide{color:var(--mute);padding:10px 0 20px}
+ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
+.mo h4{font-family:"Barlow Condensed",sans-serif;font-size:17px;margin:12px 0 0;color:var(--mute);font-weight:700}
+.prix{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;margin:10px 0 0}
+.note{color:var(--mute);font-size:13.5px;margin:22px 0 40px}
+</style>
+  <section class="blk" id="achat"></section>
+  <div id="fiches"></div>
+  <p class="note">Prix par défaut relevés en boucherie en Dordogne, décembre 2026 : modifie-les avec les tiens. Poids bruts estimés ; pèse toujours la viande nette après désossage. Quantités pour la farce crue, la farce restée dans le hachoir n'est pas comptée. Matériel : hachoir avec grilles à 3 trous et de 6 mm, poussoir, et pour le boudin blanc un robot mixeur et un thermomètre.</p>
+</main>
+
+<script>
+{
+const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée (3D)",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf bourguignon (collier)",14.95]};
+const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/34)",porc28:"Boyau de porc (calibre 28/30)"};
+const R=[
+ {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
+ {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"],["Paprika doux (facultatif)",2,"g"]],b:["mouton",2.5],t:"10 à 12 cm",h:2,o:[["vin","Au vin blanc"]]},
+ {id:"chorizo",nom:"Chorizo",parKg:14,u:"chorizos",v:[["epaule",1270,880]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika fumé doux",13,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"8 à 10 cm",h:2,doux:1,o:[["fume","Plus relevé (+1 g de paprika fumé piquant)"]]},
+ {id:"toulouse",nom:"Saucisse de Toulouse",parKg:9,u:"saucisses",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",16,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"12 à 15 cm (ou en spirale)",h:1,o:[["vin","Au vin blanc"]]},
+ {id:"toulcep",nom:"Toulouse cèpes et truffe",parKg:9,u:"saucisses",v:[["epaule",1140,790]],a:[["Eau glacée",80,"ml"],["Sel fin",14,"g"],["Piment d'Espelette",2,"g"],["Cèpes surgelés",160,"g"],["Truffe",17,"g"]],b:["porc",1.5],t:"12 à 15 cm",h:1,truffe:1},
+ {id:"boudin",nom:"Boudin blanc",parKg:8,u:"boudins",v:[["poulet",220,220],["epaule",315,220],["gorge",220,220]],a:[["Lait entier",140,"ml"],["Crème entière liquide",50,"ml"],["Mie de pain sans croûte",65,"g"],["Œufs",2,"pc"],["Oignon",0.5,"oi"],["Beurre",2,"noix"],["Sel fin",10,"g"],["Piment d'Espelette",1,"g"],["Noix de muscade",1,"pin"]],b:["porc28",1.3],o:[["porto","Au porto"],["truffe","Cèpes et truffe"]]},
+ {id:"ventreche",nom:"Ventrèche fraîche",parKg:13.5,u:"tranches",v:[["poitrine",1300,1000]],a:[],o:[["esp","Au piment d'Espelette"]]},
+ {id:"steak",nom:"Steaks hachés",parKg:8,u:"steaks de 125 g",v:[["collier",1050,1000]],a:[]}
+];
+
+const L=(x,y,w,h,c,l)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${c}"/><rect x="${x+h*.25}" y="${y+h*.55}" width="${w-h*.5}" height="${h*.38}" rx="${h*.19}" fill="#000" opacity=".16"/><rect x="${x+h*.45}" y="${y+h*.16}" width="${w-h*.9}" height="${h*.22}" rx="${h*.11}" fill="${l}" opacity=".75"/>`;
+const K=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const chain=(n,w,h,gap,c,l,d,rot,extra="")=>{const tw=n*w+(n-1)*gap,x0=80-tw/2,y=50-h/2;let o="";for(let i=0;i<n;i++){const x=x0+i*(w+gap);o+=L(x,y,w,h,c,l);if(i)o+=K(x-gap/2,50,h*.18,d)}return `<g transform="rotate(${rot} 80 50)">${o}${extra}</g>`};
+const spiral=(c,l,dots)=>{let pts=[];for(let t=.9;t<=4.3*Math.PI;t+=.12){const r=4+2.55*t;pts.push((80+r*Math.cos(t)).toFixed(1)+","+(50+r*.78*Math.sin(t)).toFixed(1))}const d="M"+pts.join(" L");return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="12" stroke-linecap="round" transform="translate(1.5 3)"/><path d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${l}" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round" transform="translate(-1 -2.4)"/>${dots||""}`};
+const sh=`<ellipse cx="80" cy="84" rx="58" ry="7" fill="#000" opacity=".13"/>`;
+const sl=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-36" y="-14" width="72" height="28" rx="7" fill="#f4dccf"/><path d="M-34 -6 Q-12 -10 10 -5 T34 -6 L34 1 Q12 -2 -10 3 T-34 1Z" fill="#c4503f"/><path d="M-34 6 Q-10 3 12 8 T34 6 L34 11 Q10 9 -12 13 T-34 11Z" fill="#b7473a"/><rect x="-36" y="-14" width="72" height="28" rx="7" fill="none" stroke="#000" stroke-opacity=".12"/></g>`;
+const fat=(arr,c)=>arr.map(([x,y,r])=>K(x,y,r,c)).join("");
+const ILL={
+ merguez:sh+chain(3,40,13,5,"#a3311d","#e0704f","#6f1f12",-6),
+ chipo:sh+chain(3,40,13,5,"#d8906d","#f6c3a3","#9e5e40",-6),
+ chorizo:sh+chain(3,36,22,6,"#8d1e15","#c9483a","#5c120c",-5,fat([[46,47,1.8],[56,54,1.4],[78,45,1.6],[90,55,1.5],[112,48,1.7],[120,55,1.3]],"#f3d6c8")),
+ toulouse:sh+spiral("#c98463","#f2c2a4"),
+ toulcep:sh+spiral("#c98463","#f2c2a4",fat([[70,42,1.8],[96,58,1.6],[60,62,1.5],[104,38,1.7],[84,30,1.4],[118,52,1.5]],"#2a1d18")+fat([[78,66,2.2],[54,46,2],[110,62,2]],"#7a4a22")),
+ boudin:sh+chain(2,56,20,10,"#efe4d4","#ffffff","#b9a58c",-4,`<g stroke="#8a6a4a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M80 40 l-3 -7 M80 40 l3 -7 M80 60 l-3 7"/><path d="M27 48 l-6 -3 M27 52 l-6 3 M133 48 l6 -3 M133 52 l6 3"/></g>`),
+ ventreche:sh+sl(62,58,-12)+sl(80,48,4)+sl(98,58,16),
+ steak:sh+`<ellipse cx="80" cy="52" rx="46" ry="28" fill="#7d241c"/><ellipse cx="80" cy="49" rx="42" ry="24" fill="#9b3529"/>`+fat([[62,44,2.2],[76,40,1.8],[92,46,2.4],[70,56,2],[100,56,1.8],[86,58,2.2],[58,52,1.6],[104,44,1.9]],"#6a1a13")+fat([[68,48,1.3],[96,52,1.2],[82,44,1.1]],"#e7b2a3")+`<path d="M52 40 Q80 26 108 40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>`
+};
+const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
+
+const st={};
+const PDEF=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[1]]));
+let PX={...PDEF};try{Object.assign(PX,JSON.parse(localStorage.getItem("charcutPx")||"null")||{})}catch(e){}
+let FO="moyen";try{FO=localStorage.getItem("charcutFo")||"moyen"}catch(e){}
+const saveFo=()=>{try{localStorage.setItem("charcutFo",FO)}catch(e){}};
+const FK={doux:.5,moyen:1,fort:1.6};
+let GO=false;try{GO=localStorage.getItem("charcutGo")==="1"}catch(e){}
+const saveGo=()=>{try{localStorage.setItem("charcutGo",GO?"1":"0")}catch(e){}};
+const SG=new Set(["chipo","chorizo","toulouse","toulcep"]);
+const effV=r=>{if(!(GO&&SG.has(r.id)))return r.v;const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/.694,N*.7],["gorge",N*.3,N*.3]]};
+let EP="brute";try{EP=localStorage.getItem("charcutEp")||"brute"}catch(e){}
+let EPW=7;try{EPW=+localStorage.getItem("charcutEpw")||7}catch(e){}
+const saveEpw=()=>{try{localStorage.setItem("charcutEpw",EPW)}catch(e){}};
+const saveEp=()=>{try{localStorage.setItem("charcutEp",EP)}catch(e){}};
+const saveP=()=>{try{localStorage.setItem("charcutPx",JSON.stringify(PX))}catch(e){}};
+const DEF={};
+try{Object.assign(st,JSON.parse(localStorage.getItem("charcut2")||"null")||{})}catch(e){}
+R.forEach(r=>{if(!st[r.id])st[r.id]={n:0,o:{},sel:false}});
+const save=()=>{try{localStorage.setItem("charcut2",JSON.stringify(st))}catch(e){}};
+const nf=(x,d)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
+const rg=x=>x<10?Math.round(x*2)/2:x<100?Math.round(x):x<1000?Math.round(x/5)*5:Math.round(x/10)*10;
+const g=x=>{x=rg(x);return x>=1000?nf(x/1000,2)+" kg":nf(x,1)+" g"};
+const ml=x=>{x=rg(x);return x>=1000?nf(x/1000,2)+" l":nf(x,1)+" ml"};
+const half=x=>{const h=Math.max(.5,Math.round(x*2)/2);const i=Math.floor(h);return (i?i:"")+(h%1?"½":"")||"½"};
+const qty=(v,u)=>u==="g"?g(v):u==="ml"?ml(v):u==="pc"?Math.max(1,Math.round(v))+"":u==="oi"?half(v):u==="noix"?Math.max(1,Math.round(v))+" noix":u==="pin"?Math.max(1,Math.round(v))+(Math.round(v)>1?" pincées":" pincée"):u==="cs"?half(v)+" c. à soupe":v;
+const eur=x=>x.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const de=s=>(/^[aeiouyhéèêœ]/i.test(s)?"d'":"de ")+s;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function calc(r){
+  const s=st[r.id],f=s.n/r.parKg,o=s.o||{};
+  const a=r.a.map(x=>[...x]);
+  if(o.vin){a[0][0]="Vin blanc sec bien froid"}
+  if(o.fume===true&&r.id==="chorizo"){a.push(["Paprika fumé piquant",1,"g"])}
+  a.forEach(x=>{if(x[0]==="Piment d'Espelette"||x[0]==="Paprika fumé piquant")x[1]=x[1]*FK[FO]});
+  if(r.id==="boudin"){if(o.porto){a[0][1]=110;a.splice(1,0,["Porto",30,"ml"])}if(o.truffe){a.push(["Truffe",12,"g"],["Cèpes surgelés",65,"g"])}}
+  if(r.id==="ventreche"&&o.esp){a.push(["Piment d'Espelette",5,"g"],["Sel fin (facultatif)",10,"g"],["Huile",1,"cs"])}
+  const rv=effV(r);
+  const v=rv.map(([k,br,ne])=>{const ep=k==="epaule";if(ep&&EP==="desossee"){k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
+  return {f,o,v,a:a.map(([l,q,u])=>({l,q:q*f,u})),bo:r.b?{l:B[r.b[0]],m:r.b[1]*f}:null,prix:v.reduce((t,x)=>t+x.p,0),kg:f};
+}
+const tbl=rows=>"<table>"+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")+"</table>";
+const vl=x=>x.br-x.ne>1?`${g(x.br)} brut / ${g(x.ne)} net`:g(x.br);
+
+function steps(r,c){
+  const A=l=>c.a.find(x=>x.l.startsWith(l));
+  const net=g(c.v.reduce((t,x)=>t+x.ne,0)),n=st[r.id].n;
+  if(["merguez","chipo","chorizo","toulouse","toulcep"].includes(r.id)){
+    const liq=c.a[0],epi=c.a.slice(1).filter(x=>!/Cèpes|Truffe/.test(x.l));
+    const L=[];const V=[];
+    if(r.truffe){V.push(`Laisse la viande une nuit au réfrigérateur dans une boîte fermée, avec les ${g(A("Truffe").q)} de truffe.`,`Fais cuire les ${g(A("Cèpes").q)} de cèpes surgelés dans une poêle chaude, sans les décongeler et sans sel, jusqu'à ce que toute leur eau soit partie. Laisse refroidir et hache.`)}
+    L.push(EP==="desossee"?`Coupe en cubes la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}). L'épaule 3D est prête : retire juste les nerfs durs s'il en reste.`:`Désosse et pare la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}) : retire les os, la couenne, les gros nerfs et les glandes, mais garde le gras. Tu dois obtenir ${net} de viande nette. Coupe en cubes.`);
+    L.push(`Fais tremper ${nf(Math.ceil(c.bo.m*10)/10,1)} m de ${c.bo.l.toLowerCase()} 30 minutes dans l'eau tiède, puis rince l'intérieur.`);
+    L.push(`Mets la viande et les grilles 30 minutes au congélateur.`);
+    L.push(r.h===2?`Hache avec la grille à 3 trous. Remets 15 minutes au congélateur, puis hache avec la grille de 6.`:`Fais un seul passage à la grille de 6, pour garder un gros grain.`);
+    L.push(`Délaie ${epi.map(x=>qty(x.q,x.u)+" "+de(lc(x.l.replace(" (facultatif)","")))).join(", ")} dans ${ml(liq.q)} ${de(lc(liq.l))}. Verse sur la viande et pétris jusqu'à ce que la farce colle.`);
+    if(r.truffe)L.push(`Ajoute la truffe hachée finement et les cèpes, et mélange.`);
+    L.push(`Fais cuire une petite boulette pour goûter, et rectifie si besoin.`);
+    L.push(`Embosse sans trop serrer, torsade tous les ${r.t} et pique les bulles d'air. Tu dois obtenir environ ${n} ${r.u}.`);
+    L.push(`Laisse reposer une nuit au réfrigérateur, sans couvrir.`);
+    return V.length?[["La veille",V],["Le jour même",L]]:[["",L]];
+  }
+  if(r.id==="boudin"){
+    const lait=A("Lait"),cr=A("Crème"),po=A("Porto"),mie=A("Mie"),tr=A("Truffe"),ce=A("Cèpes");
+    const tremp=Math.min(lait.q,mie.q);
+    const V=[`Fais fondre ${qty(A("Oignon").q,"oi")} oignon émincé dans 1 noix de beurre, sans coloration. Ajoute les ${ml(lait.q)} de lait, porte au frémissement, laisse refroidir et mets au réfrigérateur.`];
+    if(tr){V.push(`Laisse la viande une nuit au réfrigérateur dans une boîte fermée, avec les ${g(tr.q)} de truffe.`,`Fais cuire les ${g(ce.q)} de cèpes surgelés dans une poêle chaude, sans sel, jusqu'à ce que toute leur eau soit partie. Laisse refroidir et hache.`)}
+    const J=[
+     `Coupe en morceaux de 4 à 5 cm ${c.v.map(x=>"les "+g(x.ne)+" "+de(lc(x.l))).join(", ")} (épaule désossée, sans couenne).`,
+     `Filtre le lait. Fais tremper les ${g(mie.q)} de mie dans ${ml(tremp)} de ce lait pendant 15 minutes.`,
+     `Fais tremper ${nf(Math.ceil(c.bo.m*10)/10,1)} m de ${c.bo.l.toLowerCase()} 30 minutes dans l'eau tiède, puis rince l'intérieur.`,
+     `Mets au congélateur 30 minutes les ${net} de viande, les grilles, la cuve et la lame du robot.`,
+     `Hache avec la grille à 3 trous. Remets 15 minutes au congélateur, puis hache avec la grille de 6.`,
+     `Mixe la viande, la mie trempée, ${qty(A("Œufs").q,"pc")} œuf(s), les ${ml(lait.q-tremp)} de lait restants, les ${ml(cr.q)} de crème${po?", les "+ml(po.q)+" de porto":""}, ${g(A("Sel").q)} de sel, ${g(A("Piment").q)} de piment d'Espelette et ${qty(A("Noix").q,"pin")} de muscade, en 2 ou 3 fois, jusqu'à une farce lisse, brillante et légèrement élastique. Garde-la sous 10 °C.`];
+    if(tr)J.push(`Ajoute la truffe hachée et les cèpes, en mixant juste quelques secondes.`);
+    J.push(`Poche une petite cuillère de farce pour goûter.`,
+     `Embosse sans trop serrer et ferme les boudins tous les 15 cm avec de la ficelle. Tu dois en obtenir environ ${n}.`,
+     `Poche dans une eau entre 72 et 75 °C, sans jamais bouillir. Arrête dès qu'il fait 70 °C à cœur (environ 20 minutes).`,
+     `Plonge aussitôt 10 minutes dans l'eau glacée, puis égoutte et sèche.`);
+    return [["La veille",V],["Le jour même",J],["Au moment de servir",["Fais dorer à feu doux à la poêle, dans 1 noix de beurre."]]];
+  }
+  if(r.id==="ventreche"){
+    const L=[`Retire les os et la couenne des ${g(c.v[0].br)} de poitrine : il doit te rester ${net} de viande.`,`Mets la poitrine 30 minutes au congélateur pour la raffermir.`,`Coupe des tranches de 8 mm, perpendiculairement aux couches de gras et de maigre. Tu dois obtenir environ ${n} tranches.`];
+    if(c.o.esp)L.push(`Badigeonne les tranches de ${qty(A("Huile").q,"cs")} d'huile, saupoudre ${g(A("Piment").q)} de piment d'Espelette (et ${g(A("Sel").q)} de sel si tu veux) et laisse 12 heures au réfrigérateur.`);
+    L.push(`Range les tranches à plat, en précongélation sur un plateau si tu les congèles.`);
+    return [["",L]];
+  }
+  return [["",[`Retire les gros nerfs des ${g(c.v[0].br)} de bœuf : il doit te rester ${net} de viande.`,`Mets la viande 30 minutes au congélateur.`,`Fais un seul passage à la grille de 6.`,`Façonne sans tasser environ ${n} steaks de 125 g. Ne sale pas la viande hachée.`]]];
+}
+
+
+let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false};
+const epN=r=>effV(r).find(x=>x[0]==="epaule")[2];
+const invL=()=>EPR().filter(r=>INV.ids[r.id]&&st[r.id].sel);
+function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=(INV.kg||EPW)*1000*.70;const used=st[id].n/r0.parKg*epN(r0);const O=L.filter(r=>r.id!==id);if(!O.length)return;const rem=Math.max(0,net-used),ou=O.reduce((t,r)=>t+st[r.id].n/r.parKg*epN(r),0);O.forEach(r=>{const mine=ou>0?(st[r.id].n/r.parKg*epN(r))/ou*rem:rem/O.length;st[r.id].n=Math.max(0,Math.floor(mine/epN(r)*r.parKg));const i=document.getElementById("n-"+r.id);if(i)i.value=st[r.id].n});save()}
+const EPR=()=>R.filter(r=>r.v.some(x=>x[0]==="epaule"));
+function drawInv(){
+  const E=document.getElementById("inv");const kgv=INV.kg||EPW;
+  E.innerHTML=`<div class="inv"><button id="invt" aria-expanded="${INV.open}">J'achète une épaule entière : qu'est-ce que j'en fais ?</button>${INV.open?`<div class="invb">
+   <p>Indique le poids de l'épaule et coche ce que tu veux en faire : l'épaule est partagée à parts égales et les quantités sont calculées pour toi.</p>
+   <label class="kg">Poids de l'épaule brute : <input type="number" inputmode="decimal" step="0.1" min="1" value="${kgv}" id="invkg"> kg</label>
+   <div class="invl">${EPR().map(r=>`<label><input type="checkbox" data-inv="${r.id}"${INV.ids[r.id]?" checked":""}>${svg(r.id,"")}${r.nom}</label>`).join("")}</div>
+   <button class="invgo" id="invgo">Répartir l'épaule</button>${INV.res?`<div class="invr">${INV.res}</div>`:""}</div>`:""}</div>`;
+}
+function goInv(){
+  const kgv=parseFloat(String(document.getElementById("invkg").value).replace(",","."))||EPW;INV.kg=kgv;
+  const L=EPR().filter(r=>INV.ids[r.id]);
+  if(!L.length){INV.res="Coche au moins un produit.";drawInv();return}
+  const net=kgv*1000*.70,share=net/L.length;EP="brute";saveEp();EPW=kgv;saveEpw();const UL={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
+  const out=L.map(r=>{const ne=effV(r).find(x=>x[0]==="epaule")[2];const n=Math.max(1,Math.floor(share/ne*r.parKg));st[r.id].sel=true;st[r.id].n=n;return `<b>${n}</b> ${UL[r.id]||r.u}`});
+  save();
+  INV.lock=true;
+  INV.res=`Avec une épaule de <b>${nf(kgv,1)} kg</b> (environ ${nf(Math.round(net/100)/10,1)} kg de viande nette) : ${out.join(", ")}. Les quantités sont reportées juste en dessous et restent liées à ton épaule : si tu en changes une, les autres s'adaptent pour utiliser toute l'épaule ; la liste d'achat te dit ce qu'il faut en plus (épices, boyaux${GO?", gorge":""}).`;
+  draw();
+}
+{const EB=document.getElementById("epb");
+EB.addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){GO=gb.dataset.go==="1";saveGo();if(INV.lock)goInv();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();if(EP==="desossee")INV.lock=false;draw()}});
+EB.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}}});}
+document.getElementById("inv").addEventListener("click",e=>{if(e.target.id==="invt"){INV.open=!INV.open;drawInv();return}if(e.target.id==="invgo"){goInv()}});
+document.getElementById("inv").addEventListener("change",e=>{const t=e.target;if(t.dataset.inv){INV.ids[t.dataset.inv]=t.checked}if(t.id==="invkg"){INV.kg=parseFloat(String(t.value).replace(",","."))||null;if(INV.lock)goInv()}});
+function draw(){
+  document.getElementById("epb").innerHTML=`<div class="ep" role="group" aria-label="Épaule achetée"><h3>Ton épaule de porc : <em>${EP==="brute"?"brute":"désossée"}</em></h3><div class="seg">
+ <button data-ep="brute" aria-pressed="${EP==="brute"}"><b>Brute, avec os</b><small>${nf(PX.epaule,2)} €/kg · os et couenne à retirer, garde le gras</small></button>
+ <button data-ep="desossee" aria-pressed="${EP==="desossee"}"><b>Désossée (3D)</b><small>${nf(PX.epaule3d,2)} €/kg · prête à hacher, mais dégraissée</small></button></div>
+ <h4 class="gh">Le gras de ton épaule</h4><div class="seg">
+ <button data-go="0" aria-pressed="${!GO}"><b>Bien grasse</b><small>Épaule seule, avec tout son gras</small></button>
+ <button data-go="1" aria-pressed="${GO}"><b>Plutôt maigre</b><small>On ajoute 30 % de gorge${EP==="desossee"?" (conseillé avec l'épaule 3D, dégraissée)":""}</small></button></div>
+ <div class="cons"><p id="cons" style="margin:0"></p><label>Poids d'une épaule entière chez ton boucher : <input type="number" inputmode="decimal" step="0.5" min="3" value="${nf(EPW,1).replace(",",".")}" data-epw="1" id="epw"> kg brut (environ 70 % de viande nette)</label></div></div>`;
+  drawInv();
+  document.getElementById("choix").innerHTML=R.map(r=>`<button class="t" data-t="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("");
+  const sel=R.filter(r=>st[r.id].sel);
+  document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><button id="unlock">Délier</button></div>`:"")+(sel.some(r=>r.a.some(x=>/Espelette|piquant/.test(x[0]))||r.id==="ventreche")?`<div class="fo" role="group" aria-label="Force du piment"><span>Force du piment :</span><div class="seg3">${["doux","moyen","fort"].map(k=>`<button data-fo="${k}" aria-pressed="${FO===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div><small>${FO==="doux"?"Moitié moins de piment d'Espelette et de paprika piquant.":FO==="fort"?"60 % de piment en plus.":"Les quantités des recettes."}</small></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
+    <h3>${r.nom}</h3><small style="color:var(--mute)">${nf(r.parKg,1)} ${r.u} pour 1 kg</small>
+    <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
+    ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
+    <p class="pc" id="pc-${r.id}"></p></div>`}).join("")+`
+    <details class="px"><summary>Modifier les prix de la viande</summary><p class="sub">En euros le kilo, poids brut. Mets les prix de ton boucher : ils restent enregistrés sur ton téléphone.</p>
+    ${[...new Set(sel.flatMap(r=>r.v.map(x=>x[0]==="epaule"&&EP==="desossee"?"epaule3d":x[0])))].map(k=>`<label class="pl"><span>${M[k][0]}</span><input type="number" inputmode="decimal" step="0.05" min="0" value="${PX[k]}" data-px="${k}" id="px-${k}"> €/kg</label>`).join("")}
+    <button class="raz" id="pxraz">Remettre les prix par défaut</button></details>
+    <button class="raz" id="raz">Tout décocher</button>`:"";
+  out();
+}
+function out(){
+  R.forEach(r=>{const e=document.getElementById("pc-"+r.id);if(!e)return;const n=st[r.id].n;if(!n){e.textContent="Prix de revient de la viande : 0 €";return}const c=calc(r);e.innerHTML=`Prix de revient : <b>${eur(c.prix)}</b> · ${eur(c.prix/n)} la pièce`});
+  const act=R.filter(r=>st[r.id].sel&&st[r.id].n>0).map(r=>({r,c:calc(r)}));
+  const tot={},totp={},epi={},boy={};let prix=0,kg=0;
+  act.forEach(({c})=>{prix+=c.prix;kg+=c.kg;c.v.forEach(x=>{tot[x.l]=(tot[x.l]||0)+x.br;totp[x.l]=(totp[x.l]||0)+x.p});
+    c.a.forEach(x=>{if(/^Eau/.test(x.l))return;const k=x.l.replace(" (facultatif)","");if(!epi[k])epi[k]={q:0,u:x.u};epi[k].q+=x.q});
+    if(c.bo)boy[c.bo.l]=(boy[c.bo.l]||0)+c.bo.m});
+  const kgv=Object.values(tot).reduce((a,b)=>a+b,0);
+  const CO=document.getElementById("cons");
+  if(CO){const N=act.reduce((t,{c})=>t+c.v.filter(x=>x.ep).reduce((a,x)=>a+x.ne,0),0)/1000;const RD=.694,per=EPW*.70,B=N/RD,n=N/per;let m="";
+    const kg=x=>nf(Math.round(x*10)/10,1)+" kg";
+    if(N<=0)m="Coche une recette avec de l'épaule (chipolatas, chorizo, Toulouse, boudin blanc) : je te dirai combien d'épaule acheter.";
+    else if(EP==="brute"){
+      m=`Il te faut <b>${kg(N)} d'épaule nette</b>, soit environ <b>${kg(B)} d'épaule brute</b>. `;
+      if(n<.6)m+=`C'est moins d'une épaule entière : demande-la au poids.`;
+      else{const k=Math.round(n);
+        if(Math.abs(n-k)<=.3){const r=k*per-N;m+=`<b>Achète ${k} épaule${k>1?"s":""} entière${k>1?"s":""}</b> (environ ${kg(k*EPW)} brut, ${kg(k*per)} net). `+(Math.abs(r)<.25?`C'est pile la bonne quantité.`:r>0?`Il te restera environ ${kg(r)} de viande, à congeler ou pour une autre fournée.`:`Il te manquera environ ${kg(-r)} : prends un petit morceau en plus au poids.`)}
+        else{const f=Math.floor(n),R=(N-f*per)/RD;m+=`<b>Achète ${f} épaule${f>1?"s":""} entière${f>1?"s":""} et environ ${kg(R)} d'épaule au poids</b>, ou ${f+1} épaules entières si tu veux du rab.`}}
+    }else{
+      m=`Il te faut <b>${kg(N)} d'épaule désossée</b>, pour environ ${eur(N*PX.epaule3d)}. `;
+      if(n>=.6){const sv=N*PX.epaule3d-B*PX.epaule;if(sv>1){const k=Math.max(1,Math.round(n));m+=`En prenant l'épaule brute (${k>1?k+" épaules entières":"une épaule entière"}${Math.abs(n-k)>.3?" et un complément au poids":""}) et en la désossant toi-même, tu économiserais environ <b>${eur(sv)}</b>.`}}
+    }
+    CO.innerHTML=m.replace("","");}
+  const T=document.getElementById("tot");if(T)T.innerHTML=act.length?`<div><b class="r">${g(kgv)}</b>de viande à acheter</div><div><b>${eur(prix)}</b>prix de revient de la viande</div><div><b>${act.reduce((t,x)=>t+st[x.r.id].n,0)}</b>pièces au total</div>`:`<div><b>0</b>mets un nombre de pièces</div>`;
+  const A=document.getElementById("achat");
+  if(!act.length){A.innerHTML="";document.getElementById("fiches").innerHTML="";return}
+  const vrows=Object.entries(tot).map(([l,q])=>[esc(l)+`<br><small style="color:var(--mute)">${eur(PX[Object.keys(M).find(k=>M[k][0]===l)]||0)}/kg</small>`,g(q)+`<br><small style="color:var(--mute)">${eur(totp[l])}</small>`]);
+  const erows=Object.entries(epi).map(([l,x])=>[esc(l),qty(x.q,x.u)]);
+  const brows=Object.entries(boy).map(([l,m])=>[esc(l),nf(Math.ceil(m*10)/10,1)+" m"]);
+  A.innerHTML=`<h2>Liste d'<em>achat</em></h2><p class="sub">Pour tout ce que tu as choisi. Viande en poids brut.</p>
+   <div class="grid2"><div><h3>Viande</h3>${tbl(vrows).replace("</table>",`<tr class="tvr"><td>Total viande</td><td>${g(kgv)} · ${eur(prix)}</td></tr></table>`)}</div><div>${erows.length?`<h3>Épicerie</h3>${tbl(erows)}`:""}${brows.length?`<h3>Boyaux</h3>${tbl(brows)}`:""}</div></div>
+   <button class="copy" id="cp">Copier la liste</button>`;
+  A._txt="LISTE D'ACHAT\n\nViande\n"+Object.entries(tot).map(([l,q])=>"- "+l+" : "+g(q)+" ("+eur(totp[l])+")").join("\n")+"\nTotal viande : "+g(kgv)+" ("+eur(prix)+")"+(erows.length?"\n\nÉpicerie\n"+erows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"")+(brows.length?"\n\nBoyaux\n"+brows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"");
+  document.getElementById("fiches").innerHTML=act.map(({r,c})=>{const n=st[r.id].n,s=steps(r,c);
+    const opts=(r.o||[]).filter(([k])=>c.o[k]).map(([k,l])=>k==="fume"?"plus relevé":l.toLowerCase()).concat(FO!=="moyen"&&c.a.some(x=>/Espelette|piquant/.test(x.l))?["piment "+FO]:[]);
+    return `<section class="blk"><div class="fh">${svg(r.id,"")}<div><h2>${r.nom}${opts.length?" <em>"+opts.join(", ")+"</em>":""}</h2>
+    <p class="sub">${n} ${r.u} · environ ${g(c.kg*1000)} de produit fini</p></div></div>
+    <div class="pr"><div><b>${eur(c.prix)}</b>prix de revient</div><div><b>${eur(c.prix/c.kg)}</b>le kilo fini</div><div><b>${eur(c.prix/n)}</b>${r.id==="ventreche"?"la tranche":"la pièce"}</div></div>
+    <div class="grid2"><div><h3>Viande</h3>${tbl(c.v.map(x=>[esc(x.l),vl(x)]))}
+      ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)]))}`:""}
+      ${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m"]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
+      </div>
+    <div class="mo"><h3>Mode opératoire</h3>${s.map(([t,l])=>(t?`<h4>${t}</h4>`:"")+`<ol>${l.map(x=>`<li>${x}</li>`).join("")}</ol>`).join("")}${r.doux?"<p class='sub'>Pièces plus grosses : cuire à feu doux.</p>":""}</div></div></section>`}).join("");
+}
+document.getElementById("choix").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const s=st[b.dataset.t];s.sel=!s.sel;if(s.sel&&!s.n)s.n=20;if(INV.lock&&INV.ids[b.dataset.t]!==undefined){INV.ids[b.dataset.t]=s.sel;if(invL().length)goInv();else INV.lock=false}save();draw()});
+const C=document.getElementById("qte");
+C.addEventListener("click",e=>{const fb=e.target.closest("[data-fo]");if(fb){FO=fb.dataset.fo;saveFo();draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="unlock"){INV.lock=false;draw();return}if(e.target.id==="raz"){INV.lock=false;R.forEach(r=>st[r.id].sel=false);save();draw();return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
+C.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}return}if(t.dataset.px){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PX[t.dataset.px]=v;saveP();out()}return}if(t.type==="number"){const s=st[t.dataset.id];s.n=Math.max(0,Math.round(+t.value||0));save();rebal(t.dataset.id);out()}});
+C.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const s=st[t.dataset.id];s.o=s.o||{};s.o[t.dataset.o]=t.checked;save();out()}});
+document.getElementById("achat").addEventListener("click",e=>{if(e.target.id!=="cp")return;const A=document.getElementById("achat");navigator.clipboard.writeText(A._txt).then(()=>{e.target.textContent="Liste copiée"},()=>{e.target.textContent="Copie impossible"});setTimeout(()=>{e.target.textContent="Copier la liste"},2000)});
+draw();
+}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
