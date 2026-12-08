@@ -144,6 +144,7 @@ button{font:inherit;cursor:pointer}
 
 .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#c8ff2e;color:#141011;font-size:15px}
 .lk button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #141011;background:transparent;color:#141011;font-weight:700}
+.lkm{flex-basis:100%;margin:4px 0 0;padding:10px 12px;border-radius:10px;background:#b3201a;color:#fff;font-weight:700}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
@@ -304,7 +305,9 @@ function steps(r,c){
 let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false};
 const epN=r=>effV(r).find(x=>x[0]==="epaule")[2];
 const invL=()=>EPR().filter(r=>INV.ids[r.id]&&st[r.id].sel);
-function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=(INV.kg||EPW)*1000*.70;const used=st[id].n/r0.parKg*epN(r0);const O=L.filter(r=>r.id!==id);if(!O.length)return;const rem=Math.max(0,net-used),ou=O.reduce((t,r)=>t+st[r.id].n/r.parKg*epN(r),0);O.forEach(r=>{const mine=ou>0?(st[r.id].n/r.parKg*epN(r))/ou*rem:rem/O.length;st[r.id].n=Math.max(0,Math.floor(mine/epN(r)*r.parKg));const i=document.getElementById("n-"+r.id);if(i)i.value=st[r.id].n});save()}
+function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=(INV.kg||EPW)*1000*.70;
+  const mx=Math.floor(net/epN(r0)*r0.parKg),W=document.getElementById("lkmsg");
+  if(st[id].n>mx){st[id].n=mx;const i=document.getElementById("n-"+id);if(i)i.value=mx;if(W){W.textContent=`Impossible : ton épaule de ${nf(INV.kg||EPW,1)} kg ne permet pas plus de ${mx} ${r0.u}. Diminue le nombre, ou augmente le poids de l'épaule.`;W.hidden=false}}else if(W){W.hidden=true}const used=st[id].n/r0.parKg*epN(r0);const O=L.filter(r=>r.id!==id);if(!O.length)return;const rem=Math.max(0,net-used),ou=O.reduce((t,r)=>t+st[r.id].n/r.parKg*epN(r),0);O.forEach(r=>{const mine=ou>0?(st[r.id].n/r.parKg*epN(r))/ou*rem:rem/O.length;st[r.id].n=Math.max(0,Math.floor(mine/epN(r)*r.parKg));const i=document.getElementById("n-"+r.id);if(i)i.value=st[r.id].n});save()}
 const EPR=()=>R.filter(r=>r.v.some(x=>x[0]==="epaule"));
 function drawInv(){
   const E=document.getElementById("inv");const kgv=INV.kg||EPW;
@@ -341,7 +344,7 @@ function draw(){
   drawInv();
   document.getElementById("choix").innerHTML=R.map(r=>`<button class="t" data-t="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("");
   const sel=R.filter(r=>st[r.id].sel);
-  document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><button id="unlock">Délier</button></div>`:"")+(sel.some(r=>r.a.some(x=>/Espelette|piquant/.test(x[0]))||r.id==="ventreche")?`<div class="fo" role="group" aria-label="Force du piment"><span>Force du piment :</span><div class="seg3">${["doux","moyen","fort"].map(k=>`<button data-fo="${k}" aria-pressed="${FO===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div><small>${FO==="doux"?"Moitié moins de piment d'Espelette et de paprika piquant.":FO==="fort"?"60 % de piment en plus.":"Les quantités des recettes."}</small></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
+  document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><button id="unlock">Délier</button><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+(sel.some(r=>r.a.some(x=>/Espelette|piquant/.test(x[0]))||r.id==="ventreche")?`<div class="fo" role="group" aria-label="Force du piment"><span>Force du piment :</span><div class="seg3">${["doux","moyen","fort"].map(k=>`<button data-fo="${k}" aria-pressed="${FO===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div><small>${FO==="doux"?"Moitié moins de piment d'Espelette et de paprika piquant.":FO==="fort"?"60 % de piment en plus.":"Les quantités des recettes."}</small></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
     <h3>${r.nom}</h3><small style="color:var(--mute)">${nf(r.parKg,1)} ${r.u} pour 1 kg</small>
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
