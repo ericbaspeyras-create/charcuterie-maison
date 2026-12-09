@@ -312,7 +312,7 @@ const EPR=()=>R.filter(r=>r.v.some(x=>x[0]==="epaule"));
 function drawInv(){
   const E=document.getElementById("inv");const kgv=INV.kg||EPW;
   E.innerHTML=`<div class="inv"><button id="invt" aria-expanded="${INV.open}">J'achète une épaule entière : qu'est-ce que j'en fais ?</button>${INV.open?`<div class="invb">
-   <p>Indique le poids de l'épaule et coche ce que tu veux en faire : l'épaule est partagée à parts égales et les quantités sont calculées pour toi.</p>
+   <p>Indique le poids de l'épaule et coche ce que tu veux en faire : l'appli fait le même nombre de pièces de chaque produit, en utilisant toute l'épaule. Tu peux ensuite modifier chaque quantité : les autres s'adaptent.</p>
    <label class="kg">Poids de l'épaule brute : <input type="number" inputmode="decimal" step="0.1" min="1" value="${kgv}" id="invkg"> kg</label>
    <div class="invl">${EPR().map(r=>`<label><input type="checkbox" data-inv="${r.id}"${INV.ids[r.id]?" checked":""}>${svg(r.id,"")}${r.nom}</label>`).join("")}</div>
    <button class="invgo" id="invgo">Répartir l'épaule</button>${INV.res?`<div class="invr">${INV.res}</div>`:""}</div>`:""}</div>`;
@@ -322,7 +322,7 @@ function goInv(){
   const L=EPR().filter(r=>INV.ids[r.id]);
   if(!L.length){INV.res="Coche au moins un produit.";drawInv();return}
   const net=kgv*1000*.70,share=net/L.length;EP="brute";saveEp();EPW=kgv;saveEpw();const UL={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
-  const out=L.map(r=>{const ne=effV(r).find(x=>x[0]==="epaule")[2];const n=Math.max(1,Math.floor(share/ne*r.parKg));st[r.id].sel=true;st[r.id].n=n;return `<b>${n}</b> ${UL[r.id]||r.u}`});
+  const per=L.reduce((t,r)=>t+epN(r)/r.parKg,0),nEq=Math.max(1,Math.floor(net/per));const out=L.map(r=>{const n=nEq;st[r.id].sel=true;st[r.id].n=n;return `<b>${n}</b> ${UL[r.id]||r.u}`});
   save();
   INV.lock=true;
   INV.res=`Avec une épaule de <b>${nf(kgv,1)} kg</b> (environ ${nf(Math.round(net/100)/10,1)} kg de viande nette) : ${out.join(", ")}. Les quantités sont reportées juste en dessous et restent liées à ton épaule : si tu en changes une, les autres s'adaptent pour utiliser toute l'épaule ; la liste d'achat te dit ce qu'il faut en plus (épices, boyaux${GO?", gorge":""}).`;
