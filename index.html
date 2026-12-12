@@ -183,7 +183,7 @@ const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/3
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
  {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"10 à 12 cm",h:2,o:[["vin","Au vin blanc"]]},
- {id:"chorizo",nom:"Chorizo",parKg:14,u:"chorizos",v:[["epaule",1270,880]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika fumé doux",13,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"8 à 10 cm",h:2,doux:1,o:[["fume","Plus relevé (+1 g de paprika fumé piquant)"]]},
+ {id:"chorizo",nom:"Chorizo",parKg:14,u:"chorizos",v:[["epaule",1270,880]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",12,"g"],["Paprika fumé piquant",3,"g"]],b:["porc",1.5],t:"8 à 10 cm",h:2,doux:1},
  {id:"toulouse",nom:"Saucisse de Toulouse",parKg:9,u:"saucisses",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",16,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"12 à 15 cm (ou en spirale)",h:1,o:[["vin","Au vin blanc"]]},
  {id:"toulcep",nom:"Toulouse cèpes et truffe",parKg:9,u:"saucisses",v:[["epaule",1140,790]],a:[["Eau glacée",80,"ml"],["Sel fin",14,"g"],["Piment d'Espelette",2,"g"],["Cèpes surgelés",160,"g"],["Truffe",17,"g"]],b:["porc",1.5],t:"12 à 15 cm",h:1,truffe:1},
  {id:"boudin",nom:"Boudin blanc",parKg:8,u:"boudins",v:[["poulet",220,220],["epaule",315,220],["gorge",220,220]],a:[["Lait entier",140,"ml"],["Crème entière liquide",50,"ml"],["Mie de pain sans croûte",65,"g"],["Œufs",2,"pc"],["Oignon",0.5,"oi"],["Beurre",2,"noix"],["Sel fin",10,"g"],["Piment d'Espelette",1,"g"],["Noix de muscade",1,"pin"]],b:["porc28",1.3],o:[["porto","Au porto"],["truffe","Cèpes et truffe"]]},
@@ -244,7 +244,6 @@ function calc(r){
   const s=st[r.id],f=s.n/r.parKg,o=s.o||{};
   const a=r.a.map(x=>[...x]);
   if(o.vin){a[0][0]="Vin blanc sec bien froid"}
-  if(o.fume===true&&r.id==="chorizo"){a.push(["Paprika fumé piquant",1,"g"])}
   a.forEach(x=>{if(x[0]==="Piment d'Espelette"||x[0]==="Paprika fumé piquant")x[1]=x[1]*FK[FO]});
   if(r.id==="boudin"){if(o.porto){a[0][1]=110;a.splice(1,0,["Porto",30,"ml"])}if(o.truffe){a.push(["Truffe",12,"g"],["Cèpes surgelés",65,"g"])}}
   if(r.id==="ventreche"&&o.esp){a.push(["Piment d'Espelette",5,"g"],["Sel fin (facultatif)",10,"g"],["Huile",1,"cs"])}
