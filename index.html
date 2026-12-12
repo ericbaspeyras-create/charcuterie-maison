@@ -178,7 +178,7 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 
 <script>
 {
-const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée (3D)",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf bourguignon (collier)",14.95]};
+const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf bourguignon (collier)",14.95]};
 const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/34)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
@@ -261,7 +261,7 @@ function steps(r,c){
     const liq=c.a[0],epi=c.a.slice(1).filter(x=>!/Cèpes|Truffe/.test(x.l));
     const L=[];const V=[];
     if(r.truffe){V.push(`Laisse la viande une nuit au réfrigérateur dans une boîte fermée, avec les ${g(A("Truffe").q)} de truffe.`,`Fais cuire les ${g(A("Cèpes").q)} de cèpes surgelés dans une poêle chaude, sans les décongeler et sans sel, jusqu'à ce que toute leur eau soit partie. Laisse refroidir et hache.`)}
-    L.push(EP==="desossee"?`Coupe en cubes la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}). L'épaule 3D est prête : retire juste les nerfs durs s'il en reste.`:`Désosse et pare la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}) : retire les os, la couenne, les gros nerfs et les glandes, mais garde le gras. Tu dois obtenir ${net} de viande nette. Coupe en cubes.`);
+    L.push(EP==="desossee"?`Coupe en cubes la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}). L'épaule désossée est prête : retire juste les nerfs durs s'il en reste.`:`Désosse et pare la viande (${c.v.map(x=>g(x.br)+" "+de(lc(x.l))).join(", ")}) : retire les os, la couenne, les gros nerfs et les glandes, mais garde le gras. Tu dois obtenir ${net} de viande nette. Coupe en cubes.`);
     L.push(`Fais tremper ${nf(Math.ceil(c.bo.m*10)/10,1)} m de ${c.bo.l.toLowerCase()} 30 minutes dans l'eau tiède, puis rince l'intérieur.`);
     L.push(`Mets la viande et les grilles 30 minutes au congélateur.`);
     L.push(r.h===2?`Hache avec la grille à 3 trous. Remets 15 minutes au congélateur, puis hache avec la grille de 6.`:`Fais un seul passage à la grille de 6, pour garder un gros grain.`);
@@ -301,18 +301,20 @@ function steps(r,c){
 }
 
 
-let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false};
+let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false,typ:"brute"};
+const invNet=k=>INV.typ==="desossee"?k*1000:k*1000*.70;
 const epN=r=>effV(r).find(x=>x[0]==="epaule")[2];
 const invL=()=>EPR().filter(r=>INV.ids[r.id]&&st[r.id].sel);
-function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=(INV.kg||EPW)*1000*.70;
+function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=invNet(INV.kg||EPW);
   const mx=Math.floor(net/epN(r0)*r0.parKg),W=document.getElementById("lkmsg");
   if(st[id].n>mx){st[id].n=mx;const i=document.getElementById("n-"+id);if(i)i.value=mx;if(W){W.textContent=`Impossible : ton épaule de ${nf(INV.kg||EPW,1)} kg ne permet pas plus de ${mx} ${r0.u}. Diminue le nombre, ou augmente le poids de l'épaule.`;W.hidden=false}}else if(W){W.hidden=true}const used=st[id].n/r0.parKg*epN(r0);const O=L.filter(r=>r.id!==id);if(!O.length)return;const rem=Math.max(0,net-used),ou=O.reduce((t,r)=>t+st[r.id].n/r.parKg*epN(r),0);O.forEach(r=>{const mine=ou>0?(st[r.id].n/r.parKg*epN(r))/ou*rem:rem/O.length;st[r.id].n=Math.max(0,Math.floor(mine/epN(r)*r.parKg));const i=document.getElementById("n-"+r.id);if(i)i.value=st[r.id].n});save()}
 const EPR=()=>R.filter(r=>r.v.some(x=>x[0]==="epaule"));
 function drawInv(){
   const E=document.getElementById("inv");const kgv=INV.kg||EPW;
-  E.innerHTML=`<div class="inv"><button id="invt" aria-expanded="${INV.open}">J'achète une épaule entière : qu'est-ce que j'en fais ?</button>${INV.open?`<div class="invb">
-   <p>Indique le poids de l'épaule et coche ce que tu veux en faire : l'appli fait le même nombre de pièces de chaque produit, en utilisant toute l'épaule. Tu peux ensuite modifier chaque quantité : les autres s'adaptent. Pour choisir librement, passe en épaule désossée ou décoche tout.</p>
-   <label class="kg">Poids de l'épaule brute : <input type="number" inputmode="decimal" step="0.1" min="1" value="${kgv}" id="invkg"> kg</label>
+  E.innerHTML=`<div class="inv"><button id="invt" aria-expanded="${INV.open}">J'ai une épaule : qu'est-ce que j'en fais ?</button>${INV.open?`<div class="invb">
+   <p>Indique le poids de l'épaule et coche ce que tu veux en faire : l'appli fait le même nombre de pièces de chaque produit, en utilisant toute l'épaule. Tu peux ensuite modifier chaque quantité : les autres s'adaptent. Pour choisir librement, décoche tout.</p>
+   <div class="seg" style="margin-bottom:10px"><button data-it="brute" aria-pressed="${INV.typ==="brute"}"><b>Entière, avec os</b><small>environ 70 % de viande nette</small></button><button data-it="desossee" aria-pressed="${INV.typ==="desossee"}"><b>Déjà désossée</b><small>tout le poids est utilisé</small></button></div>
+   <label class="kg">Poids de ton épaule${INV.typ==="brute"?" (avec os)":" (désossée)"} : <input type="number" inputmode="decimal" step="0.1" min="1" value="${kgv}" id="invkg"> kg</label>
    <div class="invl">${EPR().map(r=>`<label><input type="checkbox" data-inv="${r.id}"${INV.ids[r.id]?" checked":""}>${svg(r.id,"")}${r.nom}</label>`).join("")}</div>
    <button class="invgo" id="invgo">Répartir l'épaule</button>${INV.res?`<div class="invr">${INV.res}</div>`:""}</div>`:""}</div>`;
 }
@@ -320,25 +322,25 @@ function goInv(){
   const kgv=parseFloat(String(document.getElementById("invkg").value).replace(",","."))||EPW;INV.kg=kgv;
   const L=EPR().filter(r=>INV.ids[r.id]);
   if(!L.length){INV.res="Coche au moins un produit.";drawInv();return}
-  const net=kgv*1000*.70,share=net/L.length;EP="brute";saveEp();EPW=kgv;saveEpw();const UL={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
+  const net=invNet(kgv),share=net/L.length;EP=INV.typ;saveEp();if(INV.typ==="brute"){EPW=kgv;saveEpw()}const UL={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
   const per=L.reduce((t,r)=>t+epN(r)/r.parKg,0),nEq=Math.max(1,Math.floor(net/per));const out=L.map(r=>{const n=nEq;st[r.id].sel=true;st[r.id].n=n;return `<b>${n}</b> ${UL[r.id]||r.u}`});
   save();
   INV.lock=true;
-  INV.res=`Avec une épaule de <b>${nf(kgv,1)} kg</b> (environ ${nf(Math.round(net/100)/10,1)} kg de viande nette) : ${out.join(", ")}. Les quantités sont reportées juste en dessous et restent liées à ton épaule : si tu en changes une, les autres s'adaptent pour utiliser toute l'épaule ; la liste d'achat te dit ce qu'il faut en plus (épices, boyaux${GO?", gorge":""}).`;
+  INV.res=`Avec ${INV.typ==="brute"?`une épaule de <b>${nf(kgv,1)} kg</b> (environ ${nf(Math.round(net/100)/10,1)} kg de viande nette)`:`<b>${nf(kgv,1)} kg</b> d'épaule désossée`} : ${out.join(", ")}. Les quantités sont reportées juste en dessous et restent liées à ton épaule : si tu en changes une, les autres s'adaptent pour utiliser toute l'épaule ; la liste d'achat te dit ce qu'il faut en plus (épices, boyaux${GO?", gorge":""}).`;
   draw();
 }
 {const EB=document.getElementById("epb");
-EB.addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){GO=gb.dataset.go==="1";saveGo();if(INV.lock)goInv();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();if(EP==="desossee")INV.lock=false;draw()}});
+EB.addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){GO=gb.dataset.go==="1";saveGo();if(INV.lock)goInv();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();if(INV.lock){INV.typ=EP;goInv()}else draw()}});
 EB.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}}});}
-document.getElementById("inv").addEventListener("click",e=>{if(e.target.id==="invt"){INV.open=!INV.open;drawInv();return}if(e.target.id==="invgo"){goInv()}});
+document.getElementById("inv").addEventListener("click",e=>{if(e.target.id==="invt"){INV.open=!INV.open;drawInv();return}const ib=e.target.closest("[data-it]");if(ib){const k=document.getElementById("invkg");if(k)INV.kg=parseFloat(String(k.value).replace(",","."))||INV.kg;INV.typ=ib.dataset.it;if(INV.lock)goInv();else drawInv();return}if(e.target.id==="invgo"){goInv()}});
 document.getElementById("inv").addEventListener("change",e=>{const t=e.target;if(t.dataset.inv){INV.ids[t.dataset.inv]=t.checked}if(t.id==="invkg"){INV.kg=parseFloat(String(t.value).replace(",","."))||null;if(INV.lock)goInv()}});
 function draw(){
   document.getElementById("epb").innerHTML=`<div class="ep" role="group" aria-label="Épaule achetée"><h3>Ton épaule de porc : <em>${EP==="brute"?"brute":"désossée"}</em></h3><div class="seg">
  <button data-ep="brute" aria-pressed="${EP==="brute"}"><b>Brute, avec os</b><small>${nf(PX.epaule,2)} €/kg · os et couenne à retirer, garde le gras</small></button>
- <button data-ep="desossee" aria-pressed="${EP==="desossee"}"><b>Désossée (3D)</b><small>${nf(PX.epaule3d,2)} €/kg · prête à hacher, mais dégraissée</small></button></div>
+ <button data-ep="desossee" aria-pressed="${EP==="desossee"}"><b>Désossée</b><small>${nf(PX.epaule3d,2)} €/kg · prête à hacher (si elle est dégraissée, choisis « plutôt maigre »)</small></button></div>
  <h4 class="gh">Le gras de ton épaule</h4><div class="seg">
  <button data-go="0" aria-pressed="${!GO}"><b>Bien grasse</b><small>Épaule seule, avec tout son gras</small></button>
- <button data-go="1" aria-pressed="${GO}"><b>Plutôt maigre</b><small>On ajoute 30 % de gorge${EP==="desossee"?" (conseillé avec l'épaule 3D, dégraissée)":""}</small></button></div>
+ <button data-go="1" aria-pressed="${GO}"><b>Plutôt maigre</b><small>On ajoute 30 % de gorge${EP==="desossee"?" (conseillé avec une épaule dégraissée, type 3D)":""}</small></button></div>
  <div class="cons"><p id="cons" style="margin:0"></p><label>Poids d'une épaule entière chez ton boucher : <input type="number" inputmode="decimal" step="0.5" min="3" value="${nf(EPW,1).replace(",",".")}" data-epw="1" id="epw"> kg brut (environ 70 % de viande nette)</label></div></div>`;
   drawInv();
   document.getElementById("choix").innerHTML=R.map(r=>`<button class="t" data-t="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("");
