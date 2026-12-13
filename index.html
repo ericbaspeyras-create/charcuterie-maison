@@ -232,6 +232,7 @@ const ILL={
 };
 const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
 
+const RE=5.8/7.5;R.forEach(r=>r.v.forEach(x=>{if(x[0]==="epaule")x[1]=Math.round(x[2]/RE)}));
 const st={};
 const PDEF=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[1]]));
 let PX={...PDEF};try{Object.assign(PX,JSON.parse(localStorage.getItem("charcutPx")||"null")||{})}catch(e){}
@@ -242,7 +243,7 @@ let GO=false;
 const saveGo=()=>{try{localStorage.setItem("charcutGo",GO?"1":"0")}catch(e){}};
 const SG=new Set(["chipo","chorizo","toulouse","toulcep"]);
 const effV=r=>{const g=GRP[r.id];
- if(g==="porc"&&!GRAS.porc&&SG.has(r.id)){const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/.694,N*.7],["gorge",N*.3,N*.3]]}
+ if(g==="porc"&&!GRAS.porc&&SG.has(r.id)){const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/RE,N*.7],["gorge",N*.3,N*.3]]}
  if(r.id==="merguez"&&!GRAS.merguez){const T=r.v.reduce((t,x)=>t+x[2],0);return r.v.map(([k,b,n])=>[k,b*.85,n*.85]).concat([["grasboeuf",T*.15,T*.15]])}
  if(r.id==="steak"&&!GRAS.steak)return [["collier",1050*.85,850],["grasboeuf",150,150]];
  return r.v};
@@ -331,7 +332,7 @@ function steps(r,c){
 
 
 let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false,typ:"brute"};
-const invNet=k=>INV.typ==="desossee"?k*1000:k*1000*.694;
+const invNet=k=>INV.typ==="desossee"?k*1000:k*1000*RE;
 const epN=r=>effV(r).find(x=>x[0]==="epaule")[2];
 const invL=()=>EPR().filter(r=>INV.ids[r.id]&&st[r.id].sel);
 function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=invNet(INV.kg||EPW);
@@ -377,7 +378,7 @@ function grpCard(gp,sel){
   let c=`<div class="gc"><h4>${T} <small>(${esc(names)})</small></h4>`;
   if(HAVE)c+=gp==="merguez"?kgIn("agneau","Poitrine d'agneau")+kgIn("boeuf","Bœuf (plat de côtes)"):kgIn(gp,gp==="porc"?"Épaule":gp==="poitrine"?"Poitrine":"Bœuf");
   if(gp==="steak")c+=`<p class="qq">Ta viande a-t-elle des os ?</p>`+ynk("des-steak",!DES.steak,"Oui","Non","plat de côtes, etc.","prête à hacher");
-  else c+=`<p class="qq">Ta viande est-elle désossée ?</p>`+ynk("des-"+gp,DES[gp],"Oui","Non","prête à hacher",gp==="porc"?"avec os et couenne":"avec os");
+  else c+=`<p class="qq">Ta viande est-elle désossée ?</p>`+ynk("des-"+gp,DES[gp],"Oui","Non","prête à hacher",gp==="porc"?"avec os et couenne : environ 77 % de viande nette":"avec os");
   if(gp!=="poitrine")c+=`<p class="qq">Est-elle grasse ?</p>`+ynk("gras-"+gp,GRAS[gp],"Oui","Non",gp==="porc"?"épaule seule, avec son gras":"telle quelle",gp==="porc"?"on ajoute 30 % de gorge":"on ajoute 15 % de gras de bœuf");
   return c+`</div>`;
 }
