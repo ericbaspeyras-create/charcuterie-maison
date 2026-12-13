@@ -166,6 +166,7 @@ button{font:inherit;cursor:pointer}
 .kgs input{width:110px;height:48px;font-size:20px;font-weight:700;text-align:right;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .vw{margin:6px 0 2px;padding:8px 12px;border-radius:10px;background:#c8ff2e;color:#141011;font-size:17px;line-height:1.35}.vw b{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800}
 .vwf div{padding:3px 0}.vwf small{display:block;font-size:14px;opacity:.75}
+.vnet{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.8}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
@@ -434,7 +435,7 @@ function draw(){
   out();
 }
 function out(){
-  R.forEach(r=>{const w=document.getElementById("vw-"+r.id);if(w){const n=st[r.id].n;w.innerHTML=n?calc(r).v.map(x=>`<b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}`).join("<br>"):"Viande : —"}});
+  R.forEach(r=>{const w=document.getElementById("vw-"+r.id);if(w){const n=st[r.id].n;w.innerHTML=n?`<span class="vnet">Viande nette</span>`+calc(r).v.map(x=>`<b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}`).join("<br>"):"Viande : —"}});
   R.forEach(r=>{const e=document.getElementById("pc-"+r.id);if(!e)return;const n=st[r.id].n;if(!n){e.textContent="Prix de revient de la viande : 0 €";return}const c=calc(r);e.innerHTML=`Prix de revient : <b>${eur(c.prix)}</b> · ${eur(c.prix/n)} la pièce`});
   const act=R.filter(r=>st[r.id].sel&&st[r.id].n>0).map(r=>({r,c:calc(r)}));
   const tot={},totp={},epi={},boy={};let prix=0,kg=0;
@@ -473,7 +474,7 @@ function out(){
     return `<section class="blk"><div class="fh">${svg(r.id,"")}<div><h2>${r.nom}${opts.length?" <em>"+opts.join(", ")+"</em>":""}</h2>
     <p class="sub">${n} ${r.u} · environ ${g((r.jar?n*.35:c.kg)*1000)} de produit fini</p></div></div>
     <div class="pr"><div><b>${eur(c.prix)}</b>prix de revient</div><div><b>${eur(c.prix/(r.jar?n*.35:c.kg))}</b>le kilo fini</div><div><b>${eur(c.prix/n)}</b>${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}</div></div>
-    <div class="grid2"><div><h3>Viande</h3><div class="vw vwf">${c.v.map(x=>`<div><b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}</div>`).join("")}</div>
+    <div class="grid2"><div><h3>Viande nette</h3><div class="vw vwf">${c.v.map(x=>`<div><b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}</div>`).join("")}</div>
       ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)]))}`:""}
       ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m"]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
       </div>
