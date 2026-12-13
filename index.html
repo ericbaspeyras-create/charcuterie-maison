@@ -397,9 +397,9 @@ function compute(){
   const sel=R.filter(r=>st[r.id].sel),K=k=>parseFloat(String(KG[k]).replace(",","."))||0,msgs=[];
   const rat=key=>{for(const r of R){const x=r.v.find(v=>v[0]===key&&v[1]>v[2]);if(x)return x[2]/x[1]}return 1};
   const P=sel.filter(r=>GRP[r.id]==="porc");INV.lock=false;
-  if(P.length){const net=(DES.porc?K("porc"):K("porc")*rat("epaule"))*1000,per=P.reduce((t,r)=>t+epN(r)/r.parKg,0),n=net>0?Math.floor(net/per):0;P.forEach(r=>st[r.id].n=n);
+  if(P.length){const net=(DES.porc?K("porc"):K("porc")*rat("epaule"))*1000,share=net/P.length;P.forEach(r=>st[r.id].n=net>0?Math.floor(share/epN(r)*r.parKg):0);
     INV.kg=K("porc");INV.typ=DES.porc?"desossee":"brute";INV.ids=Object.fromEntries(P.map(r=>[r.id,true]));INV.lock=net>0&&P.length>1;
-    msgs.push(net>0?`Avec <b>${nf(K("porc"),1)} kg</b> d'épaule${DES.porc?" désossée":` avec os (environ ${nf(Math.round(net/100)/10,1)} kg net)`} : ${P.map(r=>`<b>${n}</b> ${ULG[r.id]||r.u}`).join(", ")}.`+(!GRAS.porc?" La gorge à ajouter est dans la liste d'achat.":""):"Indique le poids de ton épaule.")}
+    msgs.push(net>0?`Avec <b>${nf(K("porc"),1)} kg</b> d'épaule${DES.porc?" désossée":` avec os (environ ${nf(Math.round(net/100)/10,1)} kg net)`} : ${P.map(r=>`<b>${st[r.id].n}</b> ${ULG[r.id]||r.u}`).join(", ")}${P.length>1?` (environ ${g(share)} d'épaule nette pour chacun)`:""}.`+(!GRAS.porc?" La gorge à ajouter est dans la liste d'achat.":""):"Indique le poids de ton épaule.")}
   if(st.merguez.sel){const r=R.find(x=>x.id==="merguez"),ev=effV(r),ag=ev.find(x=>x[0]==="agneau")[2],bf=ev.find(x=>x[0]==="boeuf")[2];
     const a=(DES.merguez?K("agneau"):K("agneau")*rat("agneau"))*1000,b=(DES.merguez?K("boeuf"):K("boeuf")*rat("boeuf"))*1000;
     const n=a>0&&b>0?Math.floor(Math.min(a/ag,b/bf)*r.parKg):0;st.merguez.n=n;
