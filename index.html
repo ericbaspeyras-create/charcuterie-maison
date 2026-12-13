@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <header class="top"><div class="wrap">
   <h1>Charcuterie maison</h1>
-  <p>Pars de ta viande ou du nombre de saucisses voulu : tu obtiens les quantités, les recettes au gramme près, la liste d'achat et le prix de revient.</p>
+  <p>Dis ce que tu veux faire et combien de viande tu as : tu obtiens les quantités, les recettes au gramme près, la liste d'achat et le prix de revient.</p>
 
 </div></header>
 
@@ -157,6 +157,13 @@ button{font:inherit;cursor:pointer}
 .oth{width:100%;min-height:52px;margin:6px 0;padding:10px 14px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--ink);font-weight:600;text-align:left}
 .chg{min-height:44px;margin:10px 0 0;padding:0 4px;border:0;background:none;color:var(--red);font-weight:700;font-size:15px}
 .mode{grid-template-columns:minmax(0,1fr)!important}.mode button{min-height:84px;padding-right:14px}.mode button::before{display:none}.mode button b{font-size:23px}
+
+.q1 .tuiles{padding:6px 0 0}
+.gc{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.gc h4{font-family:"Barlow Condensed",sans-serif;font-size:21px;margin:0 0 6px}.gc h4 small{font-family:Barlow,sans-serif;font-size:13.5px;color:var(--mute);font-weight:500}
+.qq{margin:10px 0 6px;font-weight:700}
+.kgs{display:flex;align-items:center;gap:8px;margin:6px 0}.kgs span{flex:1;font-size:16px}
+.kgs input{width:110px;height:48px;font-size:20px;font-weight:700;text-align:right;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
@@ -193,7 +200,7 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 
 <script>
 {
-const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf bourguignon (collier)",14.95]};
+const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3]};
 const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/34)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
@@ -234,8 +241,16 @@ const FK={doux:.5,moyen:1,fort:1.6};
 let GO=false;
 const saveGo=()=>{try{localStorage.setItem("charcutGo",GO?"1":"0")}catch(e){}};
 const SG=new Set(["chipo","chorizo","toulouse","toulcep"]);
-const effV=r=>{if(!(GO&&SG.has(r.id)))return r.v;const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/.694,N*.7],["gorge",N*.3,N*.3]]};
+const effV=r=>{const g=GRP[r.id];
+ if(g==="porc"&&!GRAS.porc&&SG.has(r.id)){const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/.694,N*.7],["gorge",N*.3,N*.3]]}
+ if(r.id==="merguez"&&!GRAS.merguez){const T=r.v.reduce((t,x)=>t+x[2],0);return r.v.map(([k,b,n])=>[k,b*.85,n*.85]).concat([["grasboeuf",T*.15,T*.15]])}
+ if(r.id==="steak"&&!GRAS.steak)return [["collier",1050*.85,850],["grasboeuf",150,150]];
+ return r.v};
 let EP="brute";
+const GRP={chipo:"porc",chorizo:"porc",toulouse:"porc",toulcep:"porc",boudin:"porc",merguez:"merguez",ventreche:"poitrine",steak:"steak"};
+let DES={porc:false,merguez:false,poitrine:false,steak:true},GRAS={porc:true,merguez:true,steak:true};
+let HAVE=null,CALC=false,WRES="",KG={porc:"",agneau:"",boeuf:"",poitrine:"",steak:""};
+const ULG={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
 let EPW=7;try{EPW=+localStorage.getItem("charcutEpw")||7}catch(e){}
 const saveEpw=()=>{try{localStorage.setItem("charcutEpw",EPW)}catch(e){}};
 const saveEp=()=>{try{localStorage.setItem("charcutEp",EP)}catch(e){}};
@@ -262,7 +277,7 @@ function calc(r){
   if(r.id==="boudin"){if(o.porto){a[0][1]=110;a.splice(1,0,["Porto",30,"ml"])}if(o.truffe){a.push(["Truffe",12,"g"],["Cèpes surgelés",65,"g"])}}
   if(r.id==="ventreche"&&o.esp){a.push(["Piment d'Espelette",5,"g"],["Sel fin (facultatif)",10,"g"],["Huile",1,"cs"])}
   const rv=effV(r);
-  const v=rv.map(([k,br,ne])=>{const ep=k==="epaule";if(ep&&EP==="desossee"){k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
+  const v=rv.map(([k,br,ne])=>{const gp=GRP[r.id],ep=k==="epaule";if(r.id==="steak"&&k==="collier"){br=DES.steak?ne*1.05:ne/.61}else if(DES[gp]&&br>ne+.01){if(ep)k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
   return {f,o,v,a:a.map(([l,q,u])=>({l,q:q*f,u})),bo:r.b?{l:B[r.b[0]],m:r.b[1]*f}:null,prix:v.reduce((t,x)=>t+x.p,0),kg:f};
 }
 const tbl=rows=>"<table>"+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")+"</table>";
@@ -316,7 +331,7 @@ function steps(r,c){
 
 
 let INV={open:false,kg:null,ids:{chipo:true,toulouse:true},res:"",lock:false,typ:"brute"};
-const invNet=k=>INV.typ==="desossee"?k*1000:k*1000*.70;
+const invNet=k=>INV.typ==="desossee"?k*1000:k*1000*.694;
 const epN=r=>effV(r).find(x=>x[0]==="epaule")[2];
 const invL=()=>EPR().filter(r=>INV.ids[r.id]&&st[r.id].sel);
 function rebal(id){if(!INV.lock)return;const L=invL();const r0=L.find(r=>r.id===id);if(!r0)return;const net=invNet(INV.kg||EPW);
@@ -354,41 +369,57 @@ const saveW=()=>{try{localStorage.setItem("charcutW",JSON.stringify(W))}catch(e)
 let SHOWT=false;
 const yn=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-w="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b>${sa?`<small>${sa}</small>`:""}</button><button data-w="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b>${sb?`<small>${sb}</small>`:""}</button></div>`;
 const yn2=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-pw="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b><small>${sa}</small></button><button data-pw="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b><small>${sb}</small></button></div>`;
+const ynk=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-wk="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b>${sa?`<small>${sa}</small>`:""}</button><button data-wk="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b>${sb?`<small>${sb}</small>`:""}</button></div>`;
+function grpCard(gp,sel){
+  const names=sel.filter(r=>GRP[r.id]===gp).map(r=>r.nom.toLowerCase()).join(", ");
+  const T={porc:"Épaule de porc",merguez:"Agneau et bœuf",poitrine:"Poitrine de porc",steak:"Bœuf"}[gp];
+  const kgIn=(key,label)=>`<label class="kg kgs"><span>${label}</span><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(KG[key])}" data-kg="${key}" placeholder="0"> kg</label>`;
+  let c=`<div class="gc"><h4>${T} <small>(${esc(names)})</small></h4>`;
+  if(HAVE)c+=gp==="merguez"?kgIn("agneau","Poitrine d'agneau")+kgIn("boeuf","Bœuf (plat de côtes)"):kgIn(gp,gp==="porc"?"Épaule":gp==="poitrine"?"Poitrine":"Bœuf");
+  if(gp==="steak")c+=`<p class="qq">Ta viande a-t-elle des os ?</p>`+ynk("des-steak",!DES.steak,"Oui","Non","plat de côtes, etc.","prête à hacher");
+  else c+=`<p class="qq">Ta viande est-elle désossée ?</p>`+ynk("des-"+gp,DES[gp],"Oui","Non","prête à hacher",gp==="porc"?"avec os et couenne":"avec os");
+  if(gp!=="poitrine")c+=`<p class="qq">Est-elle grasse ?</p>`+ynk("gras-"+gp,GRAS[gp],"Oui","Non",gp==="porc"?"épaule seule, avec son gras":"telle quelle",gp==="porc"?"on ajoute 30 % de gorge":"on ajoute 15 % de gras de bœuf");
+  return c+`</div>`;
+}
 function drawWiz(){
-  const E=document.getElementById("wiz"),kgOk=parseFloat(String(W.kg).replace(",","."))>0;
-  if(!MODE){E.innerHTML=`<div class="q1"><h3>Comment veux-tu commencer ?</h3><div class="seg mode"><button data-mode="kg"><b>J'ai tant de kilos de viande</b><small>l'appli te dit combien de saucisses tu peux faire</small></button><button data-mode="pcs"><b>Je veux faire tant de saucisses</b><small>l'appli te dit quoi acheter</small></button></div></div>`;return}
-  const back=`<button class="chg" id="chg">‹ Changer de départ</button>`;
-  if(MODE==="pcs"){E.innerHTML=back+`<div class="q1"><h3>Qu'est-ce que tu veux faire ?</h3><p class="sub">Touche les produits, puis indique le nombre de pièces juste en dessous.</p></div>`;return}
-  let h=back+`<div class="q1"><h3><span>1</span>Combien de kilos de viande as-tu ?</h3><p class="sub">Ton épaule de porc, pesée.</p><label class="kg"><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(W.kg)}" id="wkg" placeholder="ex. 2"> kg</label></div>`;
-  if(kgOk)h+=`<div class="q1"><h3><span>2</span>Ta viande est-elle désossée ?</h3>${yn("des",W.des,"Oui","Non","prête à hacher","avec os et couenne : environ 70 % de viande nette")}</div>`;
-  if(kgOk&&W.des!==null)h+=`<div class="q1"><h3><span>3</span>Est-elle grasse ?</h3>${yn("gras",W.gras,"Oui","Non","épaule seule, avec son gras","on ajoute 30 % de gorge")}</div>`;
-  if(kgOk&&W.des!==null&&W.gras!==null)h+=`<div class="q1"><h3><span>4</span>Qu'est-ce que tu veux en faire ?</h3><p class="sub">Même nombre de pièces pour chaque produit. Tu pourras ensuite changer les quantités : les autres s'adaptent.</p><div class="invl wl">${EPR().map(r=>`<label><input type="checkbox" data-wi="${r.id}"${W.ids[r.id]?" checked":""}>${svg(r.id,"")}${r.nom}</label>`).join("")}</div><button class="invgo" id="wgo">Calculer</button>${INV.res&&INV.lock?`<div class="invr">${INV.res}</div>`:""}</div>`;
+  const E=document.getElementById("wiz"),sel=R.filter(r=>st[r.id].sel),gs=[...new Set(sel.map(r=>GRP[r.id]))];
+  let h=`<div class="q1"><h3><span>1</span>Qu'est-ce que tu veux faire ?</h3><div class="tuiles">${R.map(r=>`<button class="t" data-q1="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("")}</div></div>`;
+  if(sel.length){
+    h+=`<div class="q1"><h3><span>2</span>Ta viande</h3>${ynk("have",HAVE,"J'ai déjà la viande","Je vais l'acheter","je donne son poids","je choisis le nombre de pièces")}`;
+    if(HAVE!==null){h+=gs.map(gp=>grpCard(gp,sel)).join("");if(HAVE)h+=`<button class="invgo" id="wcalc">Calculer</button>`}
+    h+=`</div>`;
+    if(HAVE&&CALC&&WRES)h+=`<div class="q1"><div class="invr">${WRES}</div></div>`;
+  }
   E.innerHTML=h;
 }
-function goW(){
-  const kg=parseFloat(String(W.kg).replace(",","."));if(!(kg>0)||W.des===null||W.gras===null)return;
-  INV.kg=kg;INV.typ=W.des?"desossee":"brute";GO=!W.gras;saveGo();INV.ids={...W.ids};
-  EPR().forEach(r=>{if(!W.ids[r.id])st[r.id].sel=false});
-  goInv();
-  const q=document.getElementById("qte");if(q)q.scrollIntoView({behavior:"smooth",block:"start"});
+function compute(){
+  const sel=R.filter(r=>st[r.id].sel),K=k=>parseFloat(String(KG[k]).replace(",","."))||0,msgs=[];
+  const rat=key=>{for(const r of R){const x=r.v.find(v=>v[0]===key&&v[1]>v[2]);if(x)return x[2]/x[1]}return 1};
+  const P=sel.filter(r=>GRP[r.id]==="porc");INV.lock=false;
+  if(P.length){const net=(DES.porc?K("porc"):K("porc")*rat("epaule"))*1000,per=P.reduce((t,r)=>t+epN(r)/r.parKg,0),n=net>0?Math.floor(net/per):0;P.forEach(r=>st[r.id].n=n);
+    INV.kg=K("porc");INV.typ=DES.porc?"desossee":"brute";INV.ids=Object.fromEntries(P.map(r=>[r.id,true]));INV.lock=net>0&&P.length>1;
+    msgs.push(net>0?`Avec <b>${nf(K("porc"),1)} kg</b> d'épaule${DES.porc?" désossée":` avec os (environ ${nf(Math.round(net/100)/10,1)} kg net)`} : ${P.map(r=>`<b>${n}</b> ${ULG[r.id]||r.u}`).join(", ")}.`+(!GRAS.porc?" La gorge à ajouter est dans la liste d'achat.":""):"Indique le poids de ton épaule.")}
+  if(st.merguez.sel){const r=R.find(x=>x.id==="merguez"),ev=effV(r),ag=ev.find(x=>x[0]==="agneau")[2],bf=ev.find(x=>x[0]==="boeuf")[2];
+    const a=(DES.merguez?K("agneau"):K("agneau")*rat("agneau"))*1000,b=(DES.merguez?K("boeuf"):K("boeuf")*rat("boeuf"))*1000;
+    const n=a>0&&b>0?Math.floor(Math.min(a/ag,b/bf)*r.parKg):0;st.merguez.n=n;
+    if(n>0){const ua=n/r.parKg*ag,ub=n/r.parKg*bf;msgs.push(`Merguez : <b>${n}</b> merguez.`+(a-ua>50?` Il te restera environ ${g(a-ua)} d'agneau net.`:"")+(b-ub>50?` Il te restera environ ${g(b-ub)} de bœuf net.`:"")+(!GRAS.merguez?` Ajoute ${g(n/r.parKg*ev.find(x=>x[0]==="grasboeuf")[2])} de gras de bœuf.`:""))}else msgs.push("Merguez : indique le poids d'agneau et celui de bœuf.")}
+  if(st.ventreche.sel){const r=R.find(x=>x.id==="ventreche"),net=(DES.poitrine?K("poitrine"):K("poitrine")*rat("poitrine"))*1000,n=Math.floor(net/1000*r.parKg);st.ventreche.n=n;msgs.push(net>0?`Ventrèche : environ <b>${n}</b> tranches de 8 mm.`:"Ventrèche : indique le poids de ta poitrine.")}
+  if(st.steak.sel){const r=R.find(x=>x.id==="steak"),cn=effV(r).find(x=>x[0]==="collier")[2],net=(DES.steak?K("steak")/1.05:K("steak")*.61)*1000,n=Math.floor(net/cn*r.parKg);st.steak.n=n;msgs.push(net>0?`Steaks hachés : <b>${n}</b> steaks de 125 g`+(!GRAS.steak?`, en ajoutant ${g(n/r.parKg*150)} de gras de bœuf.`:"."):"Steaks : indique le poids de ton bœuf.")}
+  WRES=msgs.join("<br>")+"<br><small>Les quantités sont reportées plus bas : tu peux les modifier.</small>";CALC=true;draw();
+  const q=document.getElementById("qte");if(q&&q.innerHTML)q.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function draw(){
-  document.getElementById("epb").innerHTML="";
-  document.getElementById("inv").innerHTML="";drawWiz();
-  document.getElementById("autres").innerHTML="";SHOWT=MODE==="pcs";
-  const se=R.filter(r=>st[r.id].sel&&r.v.some(x=>x[0]==="epaule"));
-  document.getElementById("pq").innerHTML=MODE==="pcs"&&se.length?`<div class="q1"><h3>Ton épaule de porc sera-t-elle désossée ?</h3>${yn2("ep",EP==="desossee","Oui","Non","prête à hacher","avec os et couenne")}</div><div class="q1"><h3>Est-elle grasse ?</h3>${yn2("go",!GO,"Oui","Non","épaule seule, avec son gras","on ajoute 30 % de gorge")}</div>`:"";
-  document.getElementById("choix").innerHTML=!SHOWT?"":R.map(r=>`<button class="t" data-t="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("");
-  const sel=R.filter(r=>st[r.id].sel);
+  for(const id of ["epb","inv","autres","pq","choix"])document.getElementById(id).innerHTML="";drawWiz();
+  const sel=(HAVE===false||CALC)?R.filter(r=>st[r.id].sel):[];
   document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
     <h3>${r.nom}</h3><small style="color:var(--mute)">${nf(r.parKg,1)} ${r.u} pour 1 kg</small>
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
     <p class="pc" id="pc-${r.id}"></p></div>`}).join("")+`
     <details class="px"><summary>Modifier les prix de la viande</summary><p class="sub">En euros le kilo, poids brut. Mets les prix de ton boucher : ils restent enregistrés sur ton téléphone.</p>
-    ${[...new Set(sel.flatMap(r=>r.v.map(x=>x[0]==="epaule"&&EP==="desossee"?"epaule3d":x[0])))].map(k=>`<label class="pl"><span>${M[k][0]}</span><input type="number" inputmode="decimal" step="0.05" min="0" value="${PX[k]}" data-px="${k}" id="px-${k}"> €/kg</label>`).join("")}
+    ${[...new Set(sel.flatMap(r=>calc(r).v.map(x=>x.k)))].map(k=>`<label class="pl"><span>${M[k][0]}</span><input type="number" inputmode="decimal" step="0.05" min="0" value="${PX[k]}" data-px="${k}" id="px-${k}"> €/kg</label>`).join("")}
     <button class="raz" id="pxraz">Remettre les prix par défaut</button></details>
-    <button class="raz" id="raz">Tout décocher</button>`:"";
+    <button class="raz" id="raz">Tout recommencer</button>`:"";
   out();
 }
 function out(){
@@ -437,14 +468,19 @@ function out(){
 }
 
 {const WZ=document.getElementById("wiz");
-WZ.addEventListener("input",e=>{if(e.target.id==="wkg"){const had=parseFloat(String(W.kg).replace(",","."))>0;W.kg=e.target.value;saveW();const now=parseFloat(String(W.kg).replace(",","."))>0;if(had!==now){drawWiz();const i=document.getElementById("wkg");if(i){i.focus();const l=i.value.length;try{i.setSelectionRange(l,l)}catch(x){}}}else if(INV.lock){INV.kg=parseFloat(String(W.kg).replace(",","."));goInv();}}});
-WZ.addEventListener("click",e=>{const m=e.target.closest("[data-mode]");if(m){MODE=m.dataset.mode;draw();return}if(e.target.id==="chg"){MODE=null;INV.lock=false;INV.res="";W={kg:"",des:null,gras:null,ids:{chipo:true,chorizo:true,toulouse:true}};EP="brute";GO=false;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("[data-w]");if(b){W[b.dataset.w]=b.dataset.v==="1";saveW();if(INV.lock)goW();else drawWiz();return}if(e.target.id==="wgo")goW()});
-WZ.addEventListener("change",e=>{const t=e.target;if(t.dataset.wi){W.ids[t.dataset.wi]=t.checked;saveW();if(INV.lock)goW()}});
+WZ.addEventListener("click",e=>{const t=e.target.closest("[data-q1]");if(t){const x=st[t.dataset.q1];x.sel=!x.sel;x.n=x.sel&&HAVE===false?20:0;if(HAVE&&CALC)compute();else draw();return}
+  const b=e.target.closest("[data-wk]");if(b){const k=b.dataset.wk,y=b.dataset.v==="1";
+    if(k==="have"){HAVE=y;CALC=false;WRES="";INV.lock=false;R.forEach(r=>{if(st[r.id].sel)st[r.id].n=y?0:20})}
+    else if(k==="des-steak")DES.steak=!y;else if(k.startsWith("des-"))DES[k.slice(4)]=y;else if(k.startsWith("gras-"))GRAS[k.slice(5)]=y;
+    if(HAVE&&CALC)compute();else draw();return}
+  if(e.target.id==="wcalc")compute()});
+WZ.addEventListener("change",e=>{const t=e.target;if(t.dataset.kg){KG[t.dataset.kg]=t.value;if(CALC)compute()}});
+WZ.addEventListener("input",e=>{const t=e.target;if(t.dataset.kg)KG[t.dataset.kg]=t.value});}
 document.getElementById("pq").addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const y=b.dataset.v==="1";if(b.dataset.pw==="ep")EP=y?"desossee":"brute";else GO=!y;draw()});
-document.getElementById("autres").addEventListener("click",e=>{if(e.target.id==="oth"){SHOWT=!SHOWT;draw()}});}
+document.getElementById("autres").addEventListener("click",e=>{if(e.target.id==="oth"){SHOWT=!SHOWT;draw()}});
 document.getElementById("choix").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const s=st[b.dataset.t];s.sel=!s.sel;if(s.sel&&!s.n)s.n=20;if(INV.lock&&INV.ids[b.dataset.t]!==undefined){INV.ids[b.dataset.t]=s.sel;if(invL().length)goInv();else INV.lock=false}save();draw()});
 const C=document.getElementById("qte");
-C.addEventListener("click",e=>{const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="raz"){INV.lock=false;R.forEach(r=>st[r.id].sel=false);save();draw();return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
+C.addEventListener("click",e=>{const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="raz"){INV.lock=false;CALC=false;WRES="";HAVE=null;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
 C.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}return}if(t.dataset.px){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PX[t.dataset.px]=v;saveP();out()}return}if(t.type==="number"){const s=st[t.dataset.id];s.n=Math.max(0,Math.round(+t.value||0));save();rebal(t.dataset.id);out()}});
 C.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const s=st[t.dataset.id];s.o=s.o||{};s.o[t.dataset.o]=t.checked;save();out()}});
 document.getElementById("achat").addEventListener("click",e=>{if(e.target.id!=="cp")return;const A=document.getElementById("achat");navigator.clipboard.writeText(A._txt).then(()=>{e.target.textContent="Liste copiée"},()=>{e.target.textContent="Copie impossible"});setTimeout(()=>{e.target.textContent="Copier la liste"},2000)});
