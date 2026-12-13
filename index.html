@@ -200,7 +200,7 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 
 <script>
 {
-const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3],bourguignon:["Bœuf bourguignon",14.95],rosbif:["Rosbif / cœur de tranche",12.67]};
+const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3],bourguignon:["Bœuf bourguignon",14.95],rosbif:["Rosbif / cœur de tranche",12.67],sanglier:["Sanglier désossé",0],foiep:["Foie de porc",1.95]};
 const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/34)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
@@ -209,6 +209,7 @@ const R=[
  {id:"toulouse",nom:"Saucisse de Toulouse",parKg:9,u:"saucisses",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",16,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"12 à 15 cm (ou en spirale)",h:1,o:[["vin","Au vin blanc"]]},
  {id:"toulcep",nom:"Toulouse cèpes et truffe",parKg:9,u:"saucisses",v:[["epaule",1140,790]],a:[["Eau glacée",80,"ml"],["Sel fin",14,"g"],["Piment d'Espelette",2,"g"],["Cèpes surgelés",160,"g"],["Truffe",17,"g"]],b:["porc",1.5],t:"12 à 15 cm",h:1,truffe:1},
  {id:"boudin",nom:"Boudin blanc",parKg:8,u:"boudins",v:[["poulet",220,220],["epaule",315,220],["gorge",220,220]],a:[["Lait entier",140,"ml"],["Crème entière liquide",50,"ml"],["Mie de pain sans croûte",65,"g"],["Œufs",2,"pc"],["Oignon",0.5,"oi"],["Beurre",2,"noix"],["Sel fin",10,"g"],["Piment d'Espelette",1,"g"],["Noix de muscade",1,"pin"]],b:["porc28",1.3],o:[["porto","Au porto"],["truffe","Cèpes et truffe"]]},
+ {id:"pate",nom:"Pâté de sanglier",parKg:5,u:"bocaux de 350 g",v:[["sanglier",1000,1000],["gorge",685,685],["foiep",220,220]],a:[["Armagnac ou cognac",100,"ml"],["Sel fin",34,"g"],["Poivre moulu",6,"g"],["Échalotes",2,"pc"],["Gousses d'ail",4,"pc"],["Œufs",1,"pc"]],jar:1},
  {id:"ventreche",nom:"Ventrèche fraîche",parKg:13.5,u:"tranches",v:[["poitrine",1300,1000]],a:[],o:[["esp","Au piment d'Espelette"]]},
  {id:"steak",nom:"Steaks hachés",parKg:8,u:"steaks de 125 g",v:[["boeuf",545,333],["bourguignon",667,667]],a:[]}
 ];
@@ -228,6 +229,7 @@ const ILL={
  toulcep:sh+spiral("#c98463","#f2c2a4",fat([[70,42,1.8],[96,58,1.6],[60,62,1.5],[104,38,1.7],[84,30,1.4],[118,52,1.5]],"#2a1d18")+fat([[78,66,2.2],[54,46,2],[110,62,2]],"#7a4a22")),
  boudin:sh+chain(2,56,20,10,"#efe4d4","#ffffff","#b9a58c",-4,`<g stroke="#8a6a4a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M80 40 l-3 -7 M80 40 l3 -7 M80 60 l-3 7"/><path d="M27 48 l-6 -3 M27 52 l-6 3 M133 48 l6 -3 M133 52 l6 3"/></g>`),
  ventreche:sh+sl(62,58,-12)+sl(80,48,4)+sl(98,58,16),
+ pate:sh+`<rect x="54" y="28" width="52" height="56" rx="9" fill="#dfe8ea"/><rect x="58" y="42" width="44" height="38" rx="6" fill="#94573a"/><path d="M58 46 q22 -6 44 0" stroke="#d9a07a" stroke-width="3" fill="none"/>`+fat([[68,58,1.6],[84,64,1.4],[94,54,1.5],[74,70,1.3]],"#6b3a24")+`<rect x="52" y="19" width="56" height="11" rx="3" fill="#c9a24a"/><rect x="60" y="34" width="5" height="40" rx="2.5" fill="#fff" opacity=".55"/>`,
  steak:sh+`<ellipse cx="80" cy="52" rx="46" ry="28" fill="#7d241c"/><ellipse cx="80" cy="49" rx="42" ry="24" fill="#9b3529"/>`+fat([[62,44,2.2],[76,40,1.8],[92,46,2.4],[70,56,2],[100,56,1.8],[86,58,2.2],[58,52,1.6],[104,44,1.9]],"#6a1a13")+fat([[68,48,1.3],[96,52,1.2],[82,44,1.1]],"#e7b2a3")+`<path d="M52 40 Q80 26 108 40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>`
 };
 const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
@@ -248,9 +250,9 @@ const effV=r=>{const g=GRP[r.id];
  if(r.id==="steak")return SM==="a"?[["boeuf",Math.round(333/.611),333],["bourguignon",667,667]]:[["rosbif",500,500],["boeuf",Math.round(500/.611),500]];
  return r.v};
 let EP="brute";
-const GRP={chipo:"porc",chorizo:"porc",toulouse:"porc",toulcep:"porc",boudin:"porc",merguez:"merguez",ventreche:"poitrine",steak:"steak"};
-let SM="a",DES={porc:false,merguez:false,poitrine:false,steak:false},GRAS={porc:true,merguez:true,steak:true};
-let HAVE=null,CALC=false,WRES="",KG={porc:"",agneau:"",boeuf:"",poitrine:"",spc:"",s2:""};
+const GRP={chipo:"porc",chorizo:"porc",toulouse:"porc",toulcep:"porc",boudin:"porc",merguez:"merguez",ventreche:"poitrine",steak:"steak",pate:"sanglier"};
+let SM="a",DES={porc:false,merguez:false,poitrine:false,steak:false,sanglier:true},GRAS={porc:true,merguez:true,steak:true};
+let HAVE=null,CALC=false,WRES="",KG={porc:"",agneau:"",boeuf:"",poitrine:"",spc:"",s2:"",sanglier:""};
 const ULG={toulouse:"saucisses de Toulouse",toulcep:"saucisses aux cèpes et à la truffe",boudin:"boudins blancs"};
 let EPW=7;try{EPW=+localStorage.getItem("charcutEpw")||7}catch(e){}
 const saveEpw=()=>{try{localStorage.setItem("charcutEpw",EPW)}catch(e){}};
@@ -278,7 +280,7 @@ function calc(r){
   if(r.id==="boudin"){if(o.porto){a[0][1]=110;a.splice(1,0,["Porto",30,"ml"])}if(o.truffe){a.push(["Truffe",12,"g"],["Cèpes surgelés",65,"g"])}}
   if(r.id==="ventreche"&&o.esp){a.push(["Piment d'Espelette",5,"g"],["Sel fin (facultatif)",10,"g"],["Huile",1,"cs"])}
   const rv=effV(r);
-  const v=rv.map(([k,br,ne])=>{const gp=GRP[r.id],ep=k==="epaule";if(false){}else if(DES[gp]&&br>ne+.01){if(ep)k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
+  const v=rv.map(([k,br,ne])=>{const gp=GRP[r.id],ep=k==="epaule";if(k==="sanglier"&&!DES.sanglier){br=ne/.7}else if(false){}else if(DES[gp]&&br>ne+.01){if(ep)k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
   return {f,o,v,a:a.map(([l,q,u])=>({l,q:q*f,u})),bo:r.b?{l:B[r.b[0]],m:r.b[1]*f}:null,prix:v.reduce((t,x)=>t+x.p,0),kg:f};
 }
 const tbl=rows=>"<table>"+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")+"</table>";
@@ -321,6 +323,10 @@ function steps(r,c){
      `Plonge aussitôt 10 minutes dans l'eau glacée, puis égoutte et sèche.`);
     return [["La veille",V],["Le jour même",J],["Au moment de servir",["Fais dorer à feu doux à la poêle, dans 1 noix de beurre."]]];
   }
+  if(r.id==="pate"){const sg=c.v.find(x=>x.k==="sanglier"),go=c.v.find(x=>x.k==="gorge"),fo=c.v.find(x=>x.k==="foiep"),ar=A("Armagnac"),n=st[r.id].n;
+    return [["La veille",[`Coupe en cubes les ${g(sg.ne)} de sanglier${DES.sanglier?"":" (après l'avoir désossé et dénervé)"} et fais-les mariner 24 h au réfrigérateur avec les ${ml(ar.q)} d'armagnac, ${qty(A("Gousses").q,"pc")} gousses d'ail écrasées et ${qty(A("Échalotes").q,"pc")} échalotes émincées.`]],
+     ["Le jour même",[`Ébouillante ${n} bocaux de 350 g et prends des joints neufs.`,`Égoutte le sanglier en gardant la marinade. Mets la viande, les ${g(go.ne)} de gorge, les ${g(fo.ne)} de foie et les grilles 30 minutes au congélateur.`,`Hache le sanglier et la gorge à la grille de 6. Hache le foie deux fois à la grille de 6.`,`Ajoute ${g(A("Sel").q)} de sel, ${g(A("Poivre").q)} de poivre, ${qty(A("Œufs").q,"pc")} œuf(s) et la marinade filtrée. Pétris jusqu'à ce que la farce se tienne.`,`Fais cuire une petite boulette pour goûter, et rectifie si besoin.`,`Remplis les bocaux en tassant bien pour chasser l'air, en laissant 2 cm de vide sous le couvercle. Essuie les bords et ferme.`,`Dans le stérilisateur, couvre les bocaux de 2 à 3 cm d'eau. Compte 3 h à 100 °C à partir de l'ébullition.`,`Laisse refroidir dans l'eau, puis vérifie l'étanchéité : en tirant sur la languette, le couvercle doit rester collé.`]],
+     ["Conservation",[`Un an et plus, au frais et dans le noir. Attends 3 à 4 semaines avant d'ouvrir un bocal. Jette sans y goûter tout bocal ouvert, gonflé ou qui sent mauvais.`,`Fais tester la viande pour les trichines si ce n'est pas déjà fait.`]]];}
   if(r.id==="ventreche"){
     const L=[`Retire les os et la couenne des ${g(c.v[0].br)} de poitrine : il doit te rester ${net} de viande.`,`Mets la poitrine 30 minutes au congélateur pour la raffermir.`,`Coupe des tranches de 8 mm, perpendiculairement aux couches de gras et de maigre. Tu dois obtenir environ ${n} tranches.`];
     if(c.o.esp)L.push(`Badigeonne les tranches de ${qty(A("Huile").q,"cs")} d'huile, saupoudre ${g(A("Piment").q)} de piment d'Espelette (et ${g(A("Sel").q)} de sel si tu veux) et laisse 12 heures au réfrigérateur.`);
@@ -373,13 +379,13 @@ const yn2=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-pw="${k}" data-v="1" a
 const ynk=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-wk="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b>${sa?`<small>${sa}</small>`:""}</button><button data-wk="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b>${sb?`<small>${sb}</small>`:""}</button></div>`;
 function grpCard(gp,sel){
   const names=sel.filter(r=>GRP[r.id]===gp).map(r=>r.nom.toLowerCase()).join(", ");
-  const T={porc:"Épaule de porc",merguez:"Agneau et bœuf",poitrine:"Poitrine de porc",steak:"Bœuf"}[gp];
+  const T={porc:"Épaule de porc",merguez:"Agneau et bœuf",poitrine:"Poitrine de porc",steak:"Bœuf",sanglier:"Sanglier"}[gp];
   const kgIn=(key,label)=>`<label class="kg kgs"><span>${label}</span><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(KG[key])}" data-kg="${key}" placeholder="0"> kg</label>`;
   let c=`<div class="gc"><h4>${T} <small>(${esc(names)})</small></h4>`;
   if(gp==="steak"){c+=`<p class="qq">Quel mélange ?</p>`+ynk("mix",SM==="a","⅓ plat de côtes","½ rosbif","+ ⅔ bourguignon","+ ½ plat de côtes");if(HAVE)c+=kgIn("spc","Plat de côtes")+kgIn("s2",SM==="a"?"Bourguignon":"Rosbif");c+=`<p class="qq">Ton plat de côtes est-il désossé ?</p>`+ynk("des-steak",DES.steak,"Oui","Non","prêt à hacher","avec os : environ 61 % de viande");return c+`</div>`}
-  if(HAVE)c+=gp==="merguez"?kgIn("agneau","Poitrine d'agneau")+kgIn("boeuf","Bœuf (plat de côtes)"):kgIn(gp,gp==="porc"?"Épaule":gp==="poitrine"?"Poitrine":"Bœuf");
-  c+=`<p class="qq">Ta viande est-elle désossée ?</p>`+ynk("des-"+gp,DES[gp],"Oui","Non","prête à hacher",gp==="porc"?"avec os et couenne : environ 77 % de viande nette":"avec os");
-  if(gp!=="poitrine")c+=`<p class="qq">Est-elle grasse ?</p>`+ynk("gras-"+gp,GRAS[gp],"Oui","Non",gp==="porc"?"épaule seule, avec son gras":"telle quelle",gp==="porc"?"on ajoute 30 % de gorge":"on ajoute 15 % de gras de bœuf");
+  if(HAVE)c+=gp==="merguez"?kgIn("agneau","Poitrine d'agneau")+kgIn("boeuf","Bœuf (plat de côtes)"):kgIn(gp,gp==="porc"?"Épaule":gp==="poitrine"?"Poitrine":gp==="sanglier"?"Sanglier":"Bœuf");
+  c+=`<p class="qq">Ta viande est-elle désossée ?</p>`+ynk("des-"+gp,DES[gp],"Oui","Non",gp==="sanglier"?"désossé et dénervé":"prête à hacher",gp==="porc"?"avec os et couenne : environ 77 % de viande nette":gp==="sanglier"?"avec os : environ 70 % de viande":"avec os");
+  if(gp!=="poitrine"&&gp!=="sanglier")c+=`<p class="qq">Est-elle grasse ?</p>`+ynk("gras-"+gp,GRAS[gp],"Oui","Non",gp==="porc"?"épaule seule, avec son gras":"telle quelle",gp==="porc"?"on ajoute 30 % de gorge":"on ajoute 15 % de gras de bœuf");
   return c+`</div>`;
 }
 function drawWiz(){
@@ -404,6 +410,7 @@ function compute(){
     const a=(DES.merguez?K("agneau"):K("agneau")*rat("agneau"))*1000,b=(DES.merguez?K("boeuf"):K("boeuf")*rat("boeuf"))*1000;
     const n=a>0&&b>0?Math.floor(Math.min(a/ag,b/bf)*r.parKg):0;st.merguez.n=n;
     if(n>0){const ua=n/r.parKg*ag,ub=n/r.parKg*bf;msgs.push(`Merguez : <b>${n}</b> merguez.`+(a-ua>50?` Il te restera environ ${g(a-ua)} d'agneau net.`:"")+(b-ub>50?` Il te restera environ ${g(b-ub)} de bœuf net.`:"")+(!GRAS.merguez?` Ajoute ${g(n/r.parKg*ev.find(x=>x[0]==="grasboeuf")[2])} de gras de bœuf.`:""))}else msgs.push("Merguez : indique le poids d'agneau et celui de bœuf.")}
+  if(st.pate.sel){const net=(DES.sanglier?K("sanglier"):K("sanglier")*.7)*1000,n=Math.floor(net/1000*5);st.pate.n=n;msgs.push(net>0?`Pâté de sanglier : <b>${n}</b> bocaux de 350 g (${g(net)} de sanglier net).`:"Pâté : indique le poids de ton sanglier.")}
   if(st.ventreche.sel){const r=R.find(x=>x.id==="ventreche"),net=(DES.poitrine?K("poitrine"):K("poitrine")*rat("poitrine"))*1000,n=Math.floor(net/1000*r.parKg);st.ventreche.n=n;msgs.push(net>0?`Ventrèche : environ <b>${n}</b> tranches de 8 mm.`:"Ventrèche : indique le poids de ta poitrine.")}
   if(st.steak.sel){const r=R.find(x=>x.id==="steak"),ev=effV(r),pcN=ev.find(x=>x[0]==="boeuf")[2],o=ev.find(x=>x[0]!=="boeuf"),pc=(DES.steak?K("spc"):K("spc")*.611)*1000,o2=K("s2")*1000,n=pc>0&&o2>0?Math.floor(Math.min(pc/pcN,o2/o[2])*r.parKg):0;st.steak.n=n;
     if(n>0){const up=n/r.parKg*pcN,uo=n/r.parKg*o[2];msgs.push(`Steaks hachés : <b>${n}</b> steaks de 125 g.`+(pc-up>50?` Il te restera environ ${g(pc-up)} de plat de côtes net.`:"")+(o2-uo>50?` Il te restera environ ${g(o2-uo)} de ${SM==="a"?"bourguignon":"rosbif"}.`:""))}else msgs.push(`Steaks : indique le poids de plat de côtes et de ${SM==="a"?"bourguignon":"rosbif"}.`)}
@@ -452,19 +459,20 @@ function out(){
   if(!act.length){A.innerHTML="";document.getElementById("fiches").innerHTML="";return}
   const vrows=Object.entries(tot).map(([l,q])=>[esc(l)+`<br><small style="color:var(--mute)">${eur(PX[Object.keys(M).find(k=>M[k][0]===l)]||0)}/kg</small>`,g(q)+`<br><small style="color:var(--mute)">${eur(totp[l])}</small>`]);
   const erows=Object.entries(epi).map(([l,x])=>[esc(l),qty(x.q,x.u)]);
-  const brows=Object.entries(boy).map(([l,m])=>[esc(l),nf(Math.ceil(m*10)/10,1)+" m"]);
+  const jars=act.filter(({r})=>r.jar).reduce((t,{r})=>t+st[r.id].n,0);
+  const brows=Object.entries(boy).map(([l,m])=>[esc(l),nf(Math.ceil(m*10)/10,1)+" m"]).concat(jars?[["Bocaux de 350 g et joints neufs",jars+""]]:[]);
   A.innerHTML=`<h2>Liste d'<em>achat</em></h2><p class="sub">Pour tout ce que tu as choisi. Viande en poids brut.</p>
-   <div class="grid2"><div><h3>Viande</h3>${tbl(vrows).replace("</table>",`<tr class="tvr"><td>Total viande</td><td>${g(kgv)} · ${eur(prix)}</td></tr></table>`)}</div><div>${erows.length?`<h3>Épicerie</h3>${tbl(erows)}`:""}${brows.length?`<h3>Boyaux</h3>${tbl(brows)}`:""}</div></div>
+   <div class="grid2"><div><h3>Viande</h3>${tbl(vrows).replace("</table>",`<tr class="tvr"><td>Total viande</td><td>${g(kgv)} · ${eur(prix)}</td></tr></table>`)}</div><div>${erows.length?`<h3>Épicerie</h3>${tbl(erows)}`:""}${brows.length?`<h3>${jars?"Boyaux et bocaux":"Boyaux"}</h3>${tbl(brows)}`:""}</div></div>
    <button class="copy" id="cp">Copier la liste</button>`;
   A._txt="LISTE D'ACHAT\n\nViande\n"+Object.entries(tot).map(([l,q])=>"- "+l+" : "+g(q)+" ("+eur(totp[l])+")").join("\n")+"\nTotal viande : "+g(kgv)+" ("+eur(prix)+")"+(erows.length?"\n\nÉpicerie\n"+erows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"")+(brows.length?"\n\nBoyaux\n"+brows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"");
   document.getElementById("fiches").innerHTML=act.map(({r,c})=>{const n=st[r.id].n,s=steps(r,c);
     const opts=(r.o||[]).filter(([k])=>c.o[k]).map(([k,l])=>k==="fume"?"plus relevé":l.toLowerCase()).concat(FO!=="moyen"&&c.a.some(x=>/Espelette|piquant/.test(x.l))?["piment "+FO]:[]);
     return `<section class="blk"><div class="fh">${svg(r.id,"")}<div><h2>${r.nom}${opts.length?" <em>"+opts.join(", ")+"</em>":""}</h2>
-    <p class="sub">${n} ${r.u} · environ ${g(c.kg*1000)} de produit fini</p></div></div>
-    <div class="pr"><div><b>${eur(c.prix)}</b>prix de revient</div><div><b>${eur(c.prix/c.kg)}</b>le kilo fini</div><div><b>${eur(c.prix/n)}</b>${r.id==="ventreche"?"la tranche":"la pièce"}</div></div>
+    <p class="sub">${n} ${r.u} · environ ${g((r.jar?n*.35:c.kg)*1000)} de produit fini</p></div></div>
+    <div class="pr"><div><b>${eur(c.prix)}</b>prix de revient</div><div><b>${eur(c.prix/(r.jar?n*.35:c.kg))}</b>le kilo fini</div><div><b>${eur(c.prix/n)}</b>${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}</div></div>
     <div class="grid2"><div><h3>Viande</h3>${tbl(c.v.map(x=>[esc(x.l),vl(x)]))}
       ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)]))}`:""}
-      ${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m"]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
+      ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m"]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
       </div>
     <div class="mo"><h3>Mode opératoire</h3>${s.map(([t,l])=>(t?`<h4>${t}</h4>`:"")+`<ol>${l.map(x=>`<li>${x}</li>`).join("")}</ol>`).join("")}${r.doux?"<p class='sub'>Pièces plus grosses : cuire à feu doux.</p>":""}</div></div></section>`}).join("");
 }
