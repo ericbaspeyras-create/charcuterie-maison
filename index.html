@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <header class="top"><div class="wrap">
   <h1>Charcuterie maison</h1>
-  <p>Réponds à quelques questions sur ta viande : tu obtiens les quantités, les recettes au gramme près, la liste d'achat et le prix de revient.</p>
+  <p>Pars de ta viande ou du nombre de saucisses voulu : tu obtiens les quantités, les recettes au gramme près, la liste d'achat et le prix de revient.</p>
 
 </div></header>
 
@@ -155,12 +155,15 @@ button{font:inherit;cursor:pointer}
 .q1 .invr{background:var(--slate);color:#f2ece9}
 .q1 .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .oth{width:100%;min-height:52px;margin:6px 0;padding:10px 14px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--ink);font-weight:600;text-align:left}
+.chg{min-height:44px;margin:10px 0 0;padding:0 4px;border:0;background:none;color:var(--red);font-weight:700;font-size:15px}
+.mode{grid-template-columns:minmax(0,1fr)!important}.mode button{min-height:84px;padding-right:14px}.mode button::before{display:none}.mode button b{font-size:23px}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
   <section id="wiz" aria-label="Questions"></section>
   <section id="autres"></section>
   <section class="tuiles" id="choix" aria-label="Choix des produits"></section>
+  <section id="pq"></section>
   <section id="epb"></section>
   <section id="inv"></section>
   <section id="qte"></section>
@@ -228,17 +231,16 @@ let PX={...PDEF};try{Object.assign(PX,JSON.parse(localStorage.getItem("charcutPx
 const FO="moyen";
 const saveFo=()=>{try{localStorage.setItem("charcutFo",FO)}catch(e){}};
 const FK={doux:.5,moyen:1,fort:1.6};
-let GO=false;try{GO=localStorage.getItem("charcutGo")==="1"}catch(e){}
+let GO=false;
 const saveGo=()=>{try{localStorage.setItem("charcutGo",GO?"1":"0")}catch(e){}};
 const SG=new Set(["chipo","chorizo","toulouse","toulcep"]);
 const effV=r=>{if(!(GO&&SG.has(r.id)))return r.v;const N=r.v.find(x=>x[0]==="epaule")[2];return [["epaule",N*.7/.694,N*.7],["gorge",N*.3,N*.3]]};
-let EP="brute";try{EP=localStorage.getItem("charcutEp")||"brute"}catch(e){}
+let EP="brute";
 let EPW=7;try{EPW=+localStorage.getItem("charcutEpw")||7}catch(e){}
 const saveEpw=()=>{try{localStorage.setItem("charcutEpw",EPW)}catch(e){}};
 const saveEp=()=>{try{localStorage.setItem("charcutEp",EP)}catch(e){}};
 const saveP=()=>{try{localStorage.setItem("charcutPx",JSON.stringify(PX))}catch(e){}};
 const DEF={};
-try{Object.assign(st,JSON.parse(localStorage.getItem("charcut2")||"null")||{})}catch(e){}
 R.forEach(r=>{if(!st[r.id])st[r.id]={n:0,o:{},sel:false}});
 const save=()=>{try{localStorage.setItem("charcut2",JSON.stringify(st))}catch(e){}};
 const nf=(x,d)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
@@ -347,13 +349,17 @@ EB.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parse
 document.getElementById("inv").addEventListener("click",e=>{if(e.target.id==="invt"){INV.open=!INV.open;drawInv();return}const ib=e.target.closest("[data-it]");if(ib){const k=document.getElementById("invkg");if(k)INV.kg=parseFloat(String(k.value).replace(",","."))||INV.kg;INV.typ=ib.dataset.it;if(INV.lock)goInv();else drawInv();return}if(e.target.id==="invgo"){goInv()}});
 document.getElementById("inv").addEventListener("change",e=>{const t=e.target;if(t.dataset.inv){INV.ids[t.dataset.inv]=t.checked}if(t.id==="invkg"){INV.kg=parseFloat(String(t.value).replace(",","."))||null;if(INV.lock)goInv()}});
 
-let W={kg:"",des:null,gras:null,ids:{chipo:true,chorizo:true,toulouse:true}};try{Object.assign(W,JSON.parse(localStorage.getItem("charcutW")||"null")||{})}catch(e){}
+let W={kg:"",des:null,gras:null,ids:{chipo:true,chorizo:true,toulouse:true}};let MODE=null;
 const saveW=()=>{try{localStorage.setItem("charcutW",JSON.stringify(W))}catch(e){}};
 let SHOWT=false;
 const yn=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-w="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b>${sa?`<small>${sa}</small>`:""}</button><button data-w="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b>${sb?`<small>${sb}</small>`:""}</button></div>`;
+const yn2=(k,v,a,b,sa,sb)=>`<div class="seg"><button data-pw="${k}" data-v="1" aria-pressed="${v===true}"><b>${a}</b><small>${sa}</small></button><button data-pw="${k}" data-v="0" aria-pressed="${v===false}"><b>${b}</b><small>${sb}</small></button></div>`;
 function drawWiz(){
   const E=document.getElementById("wiz"),kgOk=parseFloat(String(W.kg).replace(",","."))>0;
-  let h=`<div class="q1"><h3><span>1</span>Combien de kilos de viande as-tu ?</h3><p class="sub">Ton épaule de porc, pesée.</p><label class="kg"><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(W.kg)}" id="wkg" placeholder="ex. 2"> kg</label></div>`;
+  if(!MODE){E.innerHTML=`<div class="q1"><h3>Comment veux-tu commencer ?</h3><div class="seg mode"><button data-mode="kg"><b>J'ai tant de kilos de viande</b><small>l'appli te dit combien de saucisses tu peux faire</small></button><button data-mode="pcs"><b>Je veux faire tant de saucisses</b><small>l'appli te dit quoi acheter</small></button></div></div>`;return}
+  const back=`<button class="chg" id="chg">‹ Changer de départ</button>`;
+  if(MODE==="pcs"){E.innerHTML=back+`<div class="q1"><h3>Qu'est-ce que tu veux faire ?</h3><p class="sub">Touche les produits, puis indique le nombre de pièces juste en dessous.</p></div>`;return}
+  let h=back+`<div class="q1"><h3><span>1</span>Combien de kilos de viande as-tu ?</h3><p class="sub">Ton épaule de porc, pesée.</p><label class="kg"><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(W.kg)}" id="wkg" placeholder="ex. 2"> kg</label></div>`;
   if(kgOk)h+=`<div class="q1"><h3><span>2</span>Ta viande est-elle désossée ?</h3>${yn("des",W.des,"Oui","Non","prête à hacher","avec os et couenne : environ 70 % de viande nette")}</div>`;
   if(kgOk&&W.des!==null)h+=`<div class="q1"><h3><span>3</span>Est-elle grasse ?</h3>${yn("gras",W.gras,"Oui","Non","épaule seule, avec son gras","on ajoute 30 % de gorge")}</div>`;
   if(kgOk&&W.des!==null&&W.gras!==null)h+=`<div class="q1"><h3><span>4</span>Qu'est-ce que tu veux en faire ?</h3><p class="sub">Même nombre de pièces pour chaque produit. Tu pourras ensuite changer les quantités : les autres s'adaptent.</p><div class="invl wl">${EPR().map(r=>`<label><input type="checkbox" data-wi="${r.id}"${W.ids[r.id]?" checked":""}>${svg(r.id,"")}${r.nom}</label>`).join("")}</div><button class="invgo" id="wgo">Calculer</button>${INV.res&&INV.lock?`<div class="invr">${INV.res}</div>`:""}</div>`;
@@ -369,7 +375,9 @@ function goW(){
 function draw(){
   document.getElementById("epb").innerHTML="";
   document.getElementById("inv").innerHTML="";drawWiz();
-  document.getElementById("autres").innerHTML=`<button class="oth" id="oth" aria-expanded="${SHOWT}">${SHOWT?"Masquer":"Autres recettes ou nombre de pièces au choix (merguez, ventrèche, steaks hachés…)"}</button>`;
+  document.getElementById("autres").innerHTML="";SHOWT=MODE==="pcs";
+  const se=R.filter(r=>st[r.id].sel&&r.v.some(x=>x[0]==="epaule"));
+  document.getElementById("pq").innerHTML=MODE==="pcs"&&se.length?`<div class="q1"><h3>Ton épaule de porc sera-t-elle désossée ?</h3>${yn2("ep",EP==="desossee","Oui","Non","prête à hacher","avec os et couenne")}</div><div class="q1"><h3>Est-elle grasse ?</h3>${yn2("go",!GO,"Oui","Non","épaule seule, avec son gras","on ajoute 30 % de gorge")}</div>`:"";
   document.getElementById("choix").innerHTML=!SHOWT?"":R.map(r=>`<button class="t" data-t="${r.id}" aria-pressed="${!!st[r.id].sel}">${svg(r.id,"")}<span>${r.nom}</span></button>`).join("");
   const sel=R.filter(r=>st[r.id].sel);
   document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
@@ -430,8 +438,9 @@ function out(){
 
 {const WZ=document.getElementById("wiz");
 WZ.addEventListener("input",e=>{if(e.target.id==="wkg"){const had=parseFloat(String(W.kg).replace(",","."))>0;W.kg=e.target.value;saveW();const now=parseFloat(String(W.kg).replace(",","."))>0;if(had!==now){drawWiz();const i=document.getElementById("wkg");if(i){i.focus();const l=i.value.length;try{i.setSelectionRange(l,l)}catch(x){}}}else if(INV.lock){INV.kg=parseFloat(String(W.kg).replace(",","."));goInv();}}});
-WZ.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){W[b.dataset.w]=b.dataset.v==="1";saveW();if(INV.lock)goW();else drawWiz();return}if(e.target.id==="wgo")goW()});
+WZ.addEventListener("click",e=>{const m=e.target.closest("[data-mode]");if(m){MODE=m.dataset.mode;draw();return}if(e.target.id==="chg"){MODE=null;INV.lock=false;INV.res="";W={kg:"",des:null,gras:null,ids:{chipo:true,chorizo:true,toulouse:true}};EP="brute";GO=false;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("[data-w]");if(b){W[b.dataset.w]=b.dataset.v==="1";saveW();if(INV.lock)goW();else drawWiz();return}if(e.target.id==="wgo")goW()});
 WZ.addEventListener("change",e=>{const t=e.target;if(t.dataset.wi){W.ids[t.dataset.wi]=t.checked;saveW();if(INV.lock)goW()}});
+document.getElementById("pq").addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const y=b.dataset.v==="1";if(b.dataset.pw==="ep")EP=y?"desossee":"brute";else GO=!y;draw()});
 document.getElementById("autres").addEventListener("click",e=>{if(e.target.id==="oth"){SHOWT=!SHOWT;draw()}});}
 document.getElementById("choix").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const s=st[b.dataset.t];s.sel=!s.sel;if(s.sel&&!s.n)s.n=20;if(INV.lock&&INV.ids[b.dataset.t]!==undefined){INV.ids[b.dataset.t]=s.sel;if(invL().length)goInv();else INV.lock=false}save();draw()});
 const C=document.getElementById("qte");
