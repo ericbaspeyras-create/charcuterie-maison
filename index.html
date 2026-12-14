@@ -250,9 +250,10 @@ const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-la
 const RE=5.8/7.5;R.forEach(r=>r.v.forEach(x=>{if(x[0]==="epaule")x[1]=Math.round(x[2]/RE)}));
 const LEN={merguez:22,chipo:22,chorizo:11,toulouse:15,toulcep:15},GPC={"22":3.5,"30":7.5};
 const CAL={merguez:"22",chipo:"22",chorizo:"30",toulouse:"30",toulcep:"30"};
-const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?3:1.5]};
-for(const id in CAL)setCal(id,CAL[id]);{const bd=R.find(x=>x.id==="boudin");bd.parKg=1000/(15*GPC["30"]);bd.b=["porc",1.5]}
+const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",11/GPC[c]]};
+for(const id in CAL)setCal(id,CAL[id]);{const bd=R.find(x=>x.id==="boudin");bd.parKg=1000/(15*GPC["30"]);bd.b=["porc",11/GPC["30"]]}
 const pw=r=>Math.round(1000/r.parKg);
+const pinfo=r=>r.jar?"Un bocal de <b>350 g</b>":r.id==="ventreche"?"Une tranche de <b>8 mm</b> · environ <b>"+pw(r)+" g</b>":r.id==="steak"?"Un steak de <b>125 g</b>":"Une pièce : environ <b>"+(r.id==="boudin"?15:nf(LEN[r.id],1))+" cm</b> · <b>"+pw(r)+" g</b> · boyau "+((CAL[r.id]||"30")==="22"?"20-22":"30-32");
 const PEDEF={"Sel fin":[1,"kg"],"Paprika doux":[36,"kg"],"Paprika fumé doux":[40,"kg"],"Paprika fumé piquant":[40,"kg"],"Piment d'Espelette":[128,"kg"],"Cumin moulu grillé":[64,"kg"],"Poivre moulu":[40,"kg"],"Vin blanc sec bien froid":[6,"l"],"Lait entier":[1.1,"l"],"Crème entière liquide":[4,"l"],"Porto":[12,"l"],"Armagnac ou cognac":[30,"l"],"Mie de pain sans croûte":[3,"kg"],"Œufs":[.3,"pièce"],"Oignon":[.4,"pièce"],"Échalotes":[.2,"pièce"],"Gousses d'ail":[.05,"pièce"],"Beurre":[.15,"noix"],"Noix de muscade":[.05,"pincée"],"Huile":[.05,"c. à soupe"],"Cèpes surgelés":[25,"kg"],"Truffe":[0,"kg"],
 "Boyau de mouton (calibre 20/22)":[1,"m"],"Boyau de porc (calibre 30/32)":[.79,"m"]};
 let PE={};for(const k in PEDEF)PE[k]=PEDEF[k][0];try{Object.assign(PE,JSON.parse(localStorage.getItem("charcutPe2")||"null")||{})}catch(e){}
@@ -449,7 +450,7 @@ function draw(){
   const sel=(HAVE===false||CALC)?R.filter(r=>st[r.id].sel):[];
   document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
     <h3>${r.nom}</h3><p class="vw" id="vw-${r.id}"></p>
-    <p class="pwl">${r.jar?"Un bocal de <b>350 g</b>":r.id==="ventreche"?"Une tranche de <b>8 mm</b> · environ <b>"+pw(r)+" g</b>":r.id==="steak"?"Un steak de <b>125 g</b>":"Une pièce : environ <b>"+(r.id==="boudin"?15:nf(LEN[r.id],1))+" cm</b> · <b>"+pw(r)+" g</b> · boyau "+((CAL[r.id]||"30")==="22"?"20-22":"30-32")}</p>
+    <p class="pwl">${pinfo(r)}</p>
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
     <p class="pc" id="pc-${r.id}"></p></div>`}).join("")+`
@@ -499,11 +500,11 @@ function out(){
   document.getElementById("fiches").innerHTML=act.map(({r,c})=>{const n=st[r.id].n,s=steps(r,c);
     const opts=(r.o||[]).filter(([k])=>c.o[k]).map(([k,l])=>k==="fume"?"plus relevé":l.toLowerCase()).concat(FO!=="moyen"&&c.a.some(x=>/Espelette|piquant/.test(x.l))?["piment "+FO]:[]);
     return `<section class="blk"><div class="fh">${svg(r.id,"")}<div><h2>${r.nom}${opts.length?" <em>"+opts.join(", ")+"</em>":""}</h2>
-    <p class="sub">${n} ${r.u} · environ ${g((r.jar?n*.35:c.kg)*1000)} de produit fini</p></div></div>
+    <p class="sub">${n} ${r.u} · environ ${g((r.jar?n*.35:c.kg)*1000)} de produit fini</p><p class="pwl">${pinfo(r)}</p></div></div>
     <div class="pr"><div><b>${eur(c.full)}</b>prix de revient</div><div><b>${eur(c.full/(r.jar?n*.35:c.kg))}</b>le kilo fini</div><div><b>${eur(c.full/n)}</b>${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}</div></div>
     <div class="grid2"><div><h3>Viande nette</h3><div class="vw vwf">${c.v.map(x=>`<div><b>${g(x.ne)}</b> ${esc(de(lc(x.l)))} <span class="pzv">${eur(x.p)}</span></div>`).join("")}</div>
       ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)+"<br>"+cs(cost(x))]))}`:""}
-      ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m<br>"+cs(c.cb)]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
+      ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l)+`<br><small class="pz">pour ${n} pièces de ${r.id==="boudin"?15:LEN[r.id]} cm, avec 10 % de marge</small>`,nf(Math.ceil(c.bo.m*10)/10,1)+" m<br>"+cs(c.cb)]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
       </div>
     <div class="mo"><h3>Mode opératoire</h3>${s.map(([t,l])=>(t?`<h4>${t}</h4>`:"")+`<ol>${l.map(x=>`<li>${x}</li>`).join("")}</ol>`).join("")}${r.doux?"<p class='sub'>Pièces plus grosses : cuire à feu doux.</p>":""}</div></div></section>`}).join("");
 }
