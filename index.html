@@ -167,6 +167,13 @@ button{font:inherit;cursor:pointer}
 .vw{margin:6px 0 2px;padding:8px 12px;border-radius:10px;background:#c8ff2e;color:#141011;font-size:17px;line-height:1.35}.vw b{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800}
 .vwf div{padding:3px 0}.vwf small{display:block;font-size:14px;opacity:.75}
 .vnet{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.8}
+
+.cal{display:flex;align-items:center;gap:10px;margin:8px 0 2px}.cal span{font-weight:700}
+.seg3{display:flex;border:2px solid var(--red);border-radius:12px;overflow:hidden}
+.seg3 button{min-height:44px;min-width:76px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font-weight:700;font-size:16px}
+.seg3 button+button{border-left:2px solid var(--red)}
+.seg3 button[aria-pressed=true]{background:var(--red);color:#fff}
+.pwl{margin:6px 0 0;font-size:15px}.pwl b{font-size:17px}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
@@ -204,7 +211,7 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 <script>
 {
 const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3],bourguignon:["Bœuf bourguignon",14.95],rosbif:["Rosbif / cœur de tranche",12.67],sanglier:["Sanglier désossé",0],foiep:["Foie de porc",1.95]};
-const B={mouton:"Boyau de mouton (calibre 22)",porc:"Boyau de porc (calibre 32/34)",porc28:"Boyau de porc (calibre 28/30)"};
+const B={mouton:"Boyau de mouton (calibre 22/24)",porc:"Boyau de porc (calibre 30/32)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
  {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"10 à 12 cm",h:2,o:[["vin","Au vin blanc"]]},
@@ -238,6 +245,11 @@ const ILL={
 const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
 
 const RE=5.8/7.5;R.forEach(r=>r.v.forEach(x=>{if(x[0]==="epaule")x[1]=Math.round(x[2]/RE)}));
+const LEN={merguez:13.5,chipo:11,chorizo:9,toulouse:13.5,toulcep:13.5},GPC={"22":4.2,"30":7.5};
+const CAL={merguez:"22",chipo:"22",chorizo:"30",toulouse:"30",toulcep:"30"};
+const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?2.6:1.5]};
+for(const id in CAL)setCal(id,CAL[id]);
+const pw=r=>Math.round(1000/r.parKg);
 const st={};
 const PDEF=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[1]]));
 let PX={...PDEF};try{Object.assign(PX,JSON.parse(localStorage.getItem("charcutPx")||"null")||{})}catch(e){}
@@ -425,6 +437,8 @@ function draw(){
   const sel=(HAVE===false||CALC)?R.filter(r=>st[r.id].sel):[];
   document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
     <h3>${r.nom}</h3><p class="vw" id="vw-${r.id}"></p>
+    ${CAL[r.id]?`<div class="cal"><span>Boyau :</span><div class="seg3">${["22","30"].map(c=>`<button data-cal="${c}" data-id="${r.id}" aria-pressed="${CAL[r.id]===c}">${c==="22"?"22-24":"30-32"}</button>`).join("")}</div></div>`:""}
+    <p class="pwl">${r.jar?"Un bocal de <b>350 g</b>":r.id==="ventreche"?"Une tranche de <b>8 mm</b> · environ <b>"+pw(r)+" g</b>":r.id==="steak"?"Un steak de <b>125 g</b>":"Une pièce : environ <b>"+(r.id==="boudin"?15:nf(LEN[r.id],1))+" cm</b> · <b>"+pw(r)+" g</b>"}</p>
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
     <p class="pc" id="pc-${r.id}"></p></div>`}).join("")+`
@@ -494,7 +508,7 @@ document.getElementById("pq").addEventListener("click",e=>{const b=e.target.clos
 document.getElementById("autres").addEventListener("click",e=>{if(e.target.id==="oth"){SHOWT=!SHOWT;draw()}});
 document.getElementById("choix").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const s=st[b.dataset.t];s.sel=!s.sel;if(s.sel&&!s.n)s.n=20;if(INV.lock&&INV.ids[b.dataset.t]!==undefined){INV.ids[b.dataset.t]=s.sel;if(invL().length)goInv();else INV.lock=false}save();draw()});
 const C=document.getElementById("qte");
-C.addEventListener("click",e=>{const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="raz"){INV.lock=false;CALC=false;WRES="";HAVE=null;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
+C.addEventListener("click",e=>{const cb=e.target.closest("[data-cal]");if(cb){setCal(cb.dataset.id,cb.dataset.cal);if(HAVE&&CALC)compute();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="raz"){INV.lock=false;CALC=false;WRES="";HAVE=null;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
 C.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}return}if(t.dataset.px){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PX[t.dataset.px]=v;saveP();out()}return}if(t.type==="number"){const s=st[t.dataset.id];s.n=Math.max(0,Math.round(+t.value||0));save();rebal(t.dataset.id);out()}});
 C.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const s=st[t.dataset.id];s.o=s.o||{};s.o[t.dataset.o]=t.checked;save();out()}});
 document.getElementById("achat").addEventListener("click",e=>{if(e.target.id!=="cp")return;const A=document.getElementById("achat");navigator.clipboard.writeText(A._txt).then(()=>{e.target.textContent="Liste copiée"},()=>{e.target.textContent="Copie impossible"});setTimeout(()=>{e.target.textContent="Copier la liste"},2000)});
