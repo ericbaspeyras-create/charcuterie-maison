@@ -174,6 +174,9 @@ button{font:inherit;cursor:pointer}
 .seg3 button+button{border-left:2px solid var(--red)}
 .seg3 button[aria-pressed=true]{background:var(--red);color:#fff}
 .pwl{margin:6px 0 0;font-size:15px}.pwl b{font-size:17px}
+.pz{color:var(--mute);font-size:13px;font-weight:500}.pzv{font-size:14px;font-weight:600;opacity:.75;white-space:nowrap}
+.tvs td{background:light-dark(#eef7d6,#2c3318)!important;color:var(--ink)!important;font-size:18px!important}
+.tg{margin-top:10px}.tg .tvr td{font-size:26px}
 .raz{margin:0 0 6px;background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
 </style>
 <main class="wrap">
@@ -250,6 +253,13 @@ const CAL={merguez:"22",chipo:"22",chorizo:"30",toulouse:"30",toulcep:"30"};
 const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?3:1.5]};
 for(const id in CAL)setCal(id,CAL[id]);{const bd=R.find(x=>x.id==="boudin");bd.parKg=1000/(15*GPC["30"]);bd.b=["porc",1.5]}
 const pw=r=>Math.round(1000/r.parKg);
+const PEDEF={"Sel fin":[1,"kg"],"Paprika doux":[36,"kg"],"Paprika fumé doux":[40,"kg"],"Paprika fumé piquant":[40,"kg"],"Piment d'Espelette":[128,"kg"],"Cumin moulu grillé":[64,"kg"],"Poivre moulu":[40,"kg"],"Vin blanc sec bien froid":[6,"l"],"Lait entier":[1.1,"l"],"Crème entière liquide":[4,"l"],"Porto":[12,"l"],"Armagnac ou cognac":[30,"l"],"Mie de pain sans croûte":[3,"kg"],"Œufs":[.3,"pièce"],"Oignon":[.4,"pièce"],"Échalotes":[.2,"pièce"],"Gousses d'ail":[.05,"pièce"],"Beurre":[.15,"noix"],"Noix de muscade":[.05,"pincée"],"Huile":[.05,"c. à soupe"],"Cèpes surgelés":[25,"kg"],"Truffe":[0,"kg"],
+"Boyau de mouton (calibre 20/22)":[1,"m"],"Boyau de porc (calibre 30/32)":[.79,"m"]};
+let PE={};for(const k in PEDEF)PE[k]=PEDEF[k][0];try{Object.assign(PE,JSON.parse(localStorage.getItem("charcutPe2")||"null")||{})}catch(e){}
+const saveE=()=>{try{localStorage.setItem("charcutPe2",JSON.stringify(PE))}catch(e){}};
+const pk=l=>l.replace(" (facultatif)","");
+const cost=x=>{const p=PE[pk(x.l)]||0;return (x.u==="g"||x.u==="ml")?x.q/1000*p:x.q*p};
+const cs=c=>c<.005?"":`<small class="pz">${eur(c)}</small>`;
 const st={};
 const PDEF=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[1]]));
 let PX={...PDEF};try{Object.assign(PX,JSON.parse(localStorage.getItem("charcutPx")||"null")||{})}catch(e){}
@@ -296,7 +306,9 @@ function calc(r){
   if(r.id==="ventreche"&&o.esp){a.push(["Piment d'Espelette",5,"g"],["Sel fin (facultatif)",10,"g"],["Huile",1,"cs"])}
   const rv=effV(r);
   const v=rv.map(([k,br,ne])=>{const gp=GRP[r.id],ep=k==="epaule";if(k==="sanglier"&&!DES.sanglier){br=ne/.7}else if(false){}else if(DES[gp]&&br>ne+.01){if(ep)k="epaule3d";br=ne}return {ep,k,l:M[k][0],br:br*f,ne:ne*f,p:PX[k]*br/1000*f}});
-  return {f,o,v,a:a.map(([l,q,u])=>({l,q:q*f,u})),bo:r.b?{l:B[r.b[0]],m:r.b[1]*f}:null,prix:v.reduce((t,x)=>t+x.p,0),kg:f};
+  const aa=a.map(([l,q,u])=>({l,q:q*f,u})),bo=r.b?{l:B[r.b[0]],m:r.b[1]*f}:null;
+  const pv=v.reduce((t,x)=>t+x.p,0),ca=aa.reduce((t,x)=>t+cost(x),0),cb=bo?Math.ceil(bo.m*10)/10*(PE[bo.l]||0):0;
+  return {f,o,v,a:aa,bo,prix:pv,ca,cb,full:pv+ca+cb,kg:f};
 }
 const tbl=rows=>"<table>"+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")+"</table>";
 const vl=x=>x.br-x.ne>1?`${g(x.br)} brut / ${g(x.ne)} net`:g(x.br);
@@ -441,15 +453,17 @@ function draw(){
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
     <p class="pc" id="pc-${r.id}"></p></div>`}).join("")+`
-    <details class="px"><summary>Modifier les prix de la viande</summary><p class="sub">En euros le kilo, poids brut. Mets les prix de ton boucher : ils restent enregistrés sur ton téléphone.</p>
+    <details class="px"><summary>Modifier les prix</summary><p class="sub">En euros le kilo, poids brut. Mets les prix de ton boucher : ils restent enregistrés sur ton téléphone.</p>
     ${[...new Set(sel.flatMap(r=>calc(r).v.map(x=>x.k)))].map(k=>`<label class="pl"><span>${M[k][0]}</span><input type="number" inputmode="decimal" step="0.05" min="0" value="${PX[k]}" data-px="${k}" id="px-${k}"> €/kg</label>`).join("")}
+    <p class="sub" style="margin-top:14px">Épices, ingrédients et boyaux :</p>
+    ${[...new Set(sel.flatMap(r=>{const c=calc(r);return c.a.map(x=>pk(x.l)).concat(c.bo?[c.bo.l]:[])}))].filter(k=>PEDEF[k]).map(k=>`<label class="pl"><span>${esc(k)}</span><input type="number" inputmode="decimal" step="0.05" min="0" value="${PE[k]}" data-pe="${esc(k)}"> €/${PEDEF[k][1]}</label>`).join("")}
     <button class="raz" id="pxraz">Remettre les prix par défaut</button></details>
     <button class="raz" id="raz">Tout recommencer</button>`:"";
   out();
 }
 function out(){
   R.forEach(r=>{const w=document.getElementById("vw-"+r.id);if(w){const n=st[r.id].n;w.innerHTML=n?`<span class="vnet">Viande nette</span>`+calc(r).v.map(x=>`<b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}`).join("<br>"):"Viande : —"}});
-  R.forEach(r=>{const e=document.getElementById("pc-"+r.id);if(!e)return;const n=st[r.id].n;if(!n){e.textContent="Prix de revient de la viande : 0 €";return}const c=calc(r);e.innerHTML=`Prix de revient : <b>${eur(c.prix)}</b> · ${eur(c.prix/n)} la pièce`});
+  R.forEach(r=>{const e=document.getElementById("pc-"+r.id);if(!e)return;const n=st[r.id].n;if(!n){e.textContent="Prix de revient : 0 €";return}const c=calc(r);e.innerHTML=`Prix de revient : <b>${eur(c.full)}</b> · ${eur(c.full/n)} ${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}`});
   const act=R.filter(r=>st[r.id].sel&&st[r.id].n>0).map(r=>({r,c:calc(r)}));
   const tot={},totp={},epi={},boy={};let prix=0,kg=0;
   act.forEach(({c})=>{prix+=c.prix;kg+=c.kg;c.v.forEach(x=>{tot[x.l]=(tot[x.l]||0)+x.br;totp[x.l]=(totp[x.l]||0)+x.p});
@@ -475,21 +489,21 @@ function out(){
   const A=document.getElementById("achat");
   if(!act.length){A.innerHTML="";document.getElementById("fiches").innerHTML="";return}
   const vrows=Object.entries(tot).map(([l,q])=>[esc(l)+`<br><small style="color:var(--mute)">${eur(PX[Object.keys(M).find(k=>M[k][0]===l)]||0)}/kg</small>`,g(q)+`<br><small style="color:var(--mute)">${eur(totp[l])}</small>`]);
-  const erows=Object.entries(epi).map(([l,x])=>[esc(l),qty(x.q,x.u)]);
+  let cE=0,cB=0;const erows=Object.entries(epi).map(([l,x])=>{const k=cost({l,q:x.q,u:x.u});cE+=k;return [esc(l),qty(x.q,x.u)+'<br>'+cs(k)]});
   const jars=act.filter(({r})=>r.jar).reduce((t,{r})=>t+st[r.id].n,0);
-  const brows=Object.entries(boy).map(([l,m])=>[esc(l),nf(Math.ceil(m*10)/10,1)+" m"]).concat(jars?[["Bocaux de 350 g et joints neufs",jars+""]]:[]);
+  const brows=Object.entries(boy).map(([l,m])=>{const mm=Math.ceil(m*10)/10,k=mm*(PE[l]||0);cB+=k;return [esc(l),nf(mm,1)+" m<br>"+cs(k)]}).concat(jars?[["Bocaux de 350 g et joints neufs",jars+""]]:[]);
   A.innerHTML=`<h2>Liste d'<em>achat</em></h2><p class="sub">Pour tout ce que tu as choisi. Viande en poids brut.</p>
-   <div class="grid2"><div><h3>Viande</h3>${tbl(vrows).replace("</table>",`<tr class="tvr"><td>Total viande</td><td>${g(kgv)} · ${eur(prix)}</td></tr></table>`)}</div><div>${erows.length?`<h3>Épicerie</h3>${tbl(erows)}`:""}${brows.length?`<h3>${jars?"Boyaux et bocaux":"Boyaux"}</h3>${tbl(brows)}`:""}</div></div>
+   <div class="grid2"><div><h3>Viande</h3>${tbl(vrows).replace("</table>",`<tr class="tvr"><td>Total viande</td><td>${g(kgv)} · ${eur(prix)}</td></tr></table>`)}</div><div>${erows.length?`<h3>Épicerie</h3>${tbl(erows)}`:""}${brows.length?`<h3>${jars?"Boyaux et bocaux":"Boyaux"}</h3>${tbl(brows)}`:""}${erows.length||brows.length?`<table><tr class="tvr tvs"><td>Épices et boyaux</td><td>${eur(cE+cB)}</td></tr></table>`:""}</div></div><table class="tg"><tr class="tvr"><td>Total</td><td>${eur(prix+cE+cB)}</td></tr></table><p class="sub">Viande, épices, ingrédients et boyaux. Bocaux non comptés.</p>
    <button class="copy" id="cp">Copier la liste</button>`;
-  A._txt="LISTE D'ACHAT\n\nViande\n"+Object.entries(tot).map(([l,q])=>"- "+l+" : "+g(q)+" ("+eur(totp[l])+")").join("\n")+"\nTotal viande : "+g(kgv)+" ("+eur(prix)+")"+(erows.length?"\n\nÉpicerie\n"+erows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"")+(brows.length?"\n\nBoyaux\n"+brows.map(r=>"- "+r[0]+" : "+r[1]).join("\n"):"");
+  A._txt="LISTE D'ACHAT\n\nViande\n"+Object.entries(tot).map(([l,q])=>"- "+l+" : "+g(q)+" ("+eur(totp[l])+")").join("\n")+"\nTotal viande : "+g(kgv)+" ("+eur(prix)+")"+(erows.length?"\n\nÉpicerie\n"+Object.entries(epi).map(([l,x])=>"- "+l+" : "+qty(x.q,x.u)).join("\n"):"")+(brows.length?"\n\nBoyaux\n"+Object.entries(boy).map(([l,m])=>"- "+l+" : "+nf(Math.ceil(m*10)/10,1)+" m").join("\n"):"")+"\n\nTotal : "+eur(prix+cE+cB);
   document.getElementById("fiches").innerHTML=act.map(({r,c})=>{const n=st[r.id].n,s=steps(r,c);
     const opts=(r.o||[]).filter(([k])=>c.o[k]).map(([k,l])=>k==="fume"?"plus relevé":l.toLowerCase()).concat(FO!=="moyen"&&c.a.some(x=>/Espelette|piquant/.test(x.l))?["piment "+FO]:[]);
     return `<section class="blk"><div class="fh">${svg(r.id,"")}<div><h2>${r.nom}${opts.length?" <em>"+opts.join(", ")+"</em>":""}</h2>
     <p class="sub">${n} ${r.u} · environ ${g((r.jar?n*.35:c.kg)*1000)} de produit fini</p></div></div>
-    <div class="pr"><div><b>${eur(c.prix)}</b>prix de revient</div><div><b>${eur(c.prix/(r.jar?n*.35:c.kg))}</b>le kilo fini</div><div><b>${eur(c.prix/n)}</b>${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}</div></div>
-    <div class="grid2"><div><h3>Viande nette</h3><div class="vw vwf">${c.v.map(x=>`<div><b>${g(x.ne)}</b> ${esc(de(lc(x.l)))}</div>`).join("")}</div>
-      ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)]))}`:""}
-      ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m"]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
+    <div class="pr"><div><b>${eur(c.full)}</b>prix de revient</div><div><b>${eur(c.full/(r.jar?n*.35:c.kg))}</b>le kilo fini</div><div><b>${eur(c.full/n)}</b>${r.id==="ventreche"?"la tranche":r.jar?"le bocal":"la pièce"}</div></div>
+    <div class="grid2"><div><h3>Viande nette</h3><div class="vw vwf">${c.v.map(x=>`<div><b>${g(x.ne)}</b> ${esc(de(lc(x.l)))} <span class="pzv">${eur(x.p)}</span></div>`).join("")}</div>
+      ${c.a.length?`<h3>Assaisonnement</h3>${tbl(c.a.map(x=>[esc(x.l),qty(x.q,x.u)+"<br>"+cs(cost(x))]))}`:""}
+      ${r.jar?`<h3>Fourniture</h3>${tbl([["Bocaux de 350 g et joints neufs",st[r.id].n+""],["Stérilisateur",""]])}`:""}${c.bo?`<h3>Fourniture</h3>${tbl([[esc(c.bo.l),nf(Math.ceil(c.bo.m*10)/10,1)+" m<br>"+cs(c.cb)]].concat(r.id==="boudin"?[["Ficelle, robot mixeur, thermomètre",""]]:[]))}`:""}
       </div>
     <div class="mo"><h3>Mode opératoire</h3>${s.map(([t,l])=>(t?`<h4>${t}</h4>`:"")+`<ol>${l.map(x=>`<li>${x}</li>`).join("")}</ol>`).join("")}${r.doux?"<p class='sub'>Pièces plus grosses : cuire à feu doux.</p>":""}</div></div></section>`}).join("");
 }
@@ -507,8 +521,8 @@ document.getElementById("pq").addEventListener("click",e=>{const b=e.target.clos
 document.getElementById("autres").addEventListener("click",e=>{if(e.target.id==="oth"){SHOWT=!SHOWT;draw()}});
 document.getElementById("choix").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const s=st[b.dataset.t];s.sel=!s.sel;if(s.sel&&!s.n)s.n=20;if(INV.lock&&INV.ids[b.dataset.t]!==undefined){INV.ids[b.dataset.t]=s.sel;if(invL().length)goInv();else INV.lock=false}save();draw()});
 const C=document.getElementById("qte");
-C.addEventListener("click",e=>{const cb=e.target.closest("[data-cal]");if(cb){setCal(cb.dataset.id,cb.dataset.cal);if(HAVE&&CALC)compute();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];out();return}if(e.target.id==="raz"){INV.lock=false;CALC=false;WRES="";HAVE=null;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
-C.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}return}if(t.dataset.px){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PX[t.dataset.px]=v;saveP();out()}return}if(t.type==="number"){const s=st[t.dataset.id];s.n=Math.max(0,Math.round(+t.value||0));save();rebal(t.dataset.id);out()}});
+C.addEventListener("click",e=>{const cb=e.target.closest("[data-cal]");if(cb){setCal(cb.dataset.id,cb.dataset.cal);if(HAVE&&CALC)compute();else draw();return}const eb=e.target.closest("[data-ep]");if(eb){EP=eb.dataset.ep;saveEp();draw();return}if(e.target.id==="pxraz"){PX={...PDEF};saveP();for(const k in PEDEF)PE[k]=PEDEF[k][0];saveE();for(const i of C.querySelectorAll("[data-px]"))i.value=PX[i.dataset.px];for(const i of C.querySelectorAll("[data-pe]"))i.value=PE[i.dataset.pe];out();return}if(e.target.id==="raz"){INV.lock=false;CALC=false;WRES="";HAVE=null;R.forEach(r=>{st[r.id].sel=false;st[r.id].n=0});draw();window.scrollTo(0,0);return}const b=e.target.closest("button[data-d]");if(!b)return;const s=st[b.dataset.id];s.n=Math.max(0,(+s.n||0)+ +b.dataset.d);save();document.getElementById("n-"+b.dataset.id).value=s.n;rebal(b.dataset.id);out()});
+C.addEventListener("input",e=>{const t=e.target;if(t.dataset.epw){const v=parseFloat(String(t.value).replace(",","."));if(v>=3){EPW=v;saveEpw();out()}return}if(t.dataset.pe){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PE[t.dataset.pe]=v;saveE();out()}return}if(t.dataset.px){const v=parseFloat(String(t.value).replace(",","."));if(v>=0){PX[t.dataset.px]=v;saveP();out()}return}if(t.type==="number"){const s=st[t.dataset.id];s.n=Math.max(0,Math.round(+t.value||0));save();rebal(t.dataset.id);out()}});
 C.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const s=st[t.dataset.id];s.o=s.o||{};s.o[t.dataset.o]=t.checked;save();out()}});
 document.getElementById("achat").addEventListener("click",e=>{if(e.target.id!=="cp")return;const A=document.getElementById("achat");navigator.clipboard.writeText(A._txt).then(()=>{e.target.textContent="Liste copiée"},()=>{e.target.textContent="Copie impossible"});setTimeout(()=>{e.target.textContent="Copier la liste"},2000)});
 draw();
