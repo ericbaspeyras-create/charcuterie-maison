@@ -211,7 +211,7 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 <script>
 {
 const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3],bourguignon:["Bœuf bourguignon",14.95],rosbif:["Rosbif / cœur de tranche",12.67],sanglier:["Sanglier désossé",0],foiep:["Foie de porc",1.95]};
-const B={mouton:"Boyau de mouton (calibre 22/24)",porc:"Boyau de porc (calibre 30/32)",porc28:"Boyau de porc (calibre 28/30)"};
+const B={mouton:"Boyau de mouton (calibre 20/22)",porc:"Boyau de porc (calibre 30/32)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
  {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"22 cm",h:2},
  {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"22 cm",h:2,o:[["vin","Au vin blanc"]]},
@@ -245,9 +245,9 @@ const ILL={
 const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
 
 const RE=5.8/7.5;R.forEach(r=>r.v.forEach(x=>{if(x[0]==="epaule")x[1]=Math.round(x[2]/RE)}));
-const LEN={merguez:22,chipo:22,chorizo:11,toulouse:15,toulcep:15},GPC={"22":4.2,"30":7.5};
+const LEN={merguez:22,chipo:22,chorizo:11,toulouse:15,toulcep:15},GPC={"22":3.5,"30":7.5};
 const CAL={merguez:"22",chipo:"22",chorizo:"30",toulouse:"30",toulcep:"30"};
-const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?2.6:1.5]};
+const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?3:1.5]};
 for(const id in CAL)setCal(id,CAL[id]);R.find(x=>x.id==="boudin").parKg=1000/(15*6.6);
 const pw=r=>Math.round(1000/r.parKg);
 const st={};
@@ -437,7 +437,7 @@ function draw(){
   const sel=(HAVE===false||CALC)?R.filter(r=>st[r.id].sel):[];
   document.getElementById("qte").innerHTML=sel.length?`<div class="blk" style="padding-bottom:0"><h2>Combien <em>de pièces</em> ?</h2></div>`+(INV.lock?`<div class="lk"><span>Quantités liées à ton épaule de <b>${nf(INV.kg||EPW,1)} kg</b> : si tu en changes une, les autres s'adaptent.</span><p id="lkmsg" class="lkm" role="alert" hidden></p></div>`:"")+sel.map(r=>{const s=st[r.id];return `<div class="q">
     <h3>${r.nom}</h3><p class="vw" id="vw-${r.id}"></p>
-    ${CAL[r.id]?`<div class="cal"><span>Boyau :</span><div class="seg3">${["22","30"].map(c=>`<button data-cal="${c}" data-id="${r.id}" aria-pressed="${CAL[r.id]===c}">${c==="22"?"22-24":"30-32"}</button>`).join("")}</div></div>`:""}
+    ${CAL[r.id]?`<div class="cal"><span>Boyau :</span><div class="seg3">${["22","30"].map(c=>`<button data-cal="${c}" data-id="${r.id}" aria-pressed="${CAL[r.id]===c}">${c==="22"?"20-22":"30-32"}</button>`).join("")}</div></div>`:""}
     <p class="pwl">${r.jar?"Un bocal de <b>350 g</b>":r.id==="ventreche"?"Une tranche de <b>8 mm</b> · environ <b>"+pw(r)+" g</b>":r.id==="steak"?"Un steak de <b>125 g</b>":"Une pièce : environ <b>"+(r.id==="boudin"?15:nf(LEN[r.id],1))+" cm</b> · <b>"+pw(r)+" g</b>"}</p>
     <div class="row"><button data-d="-10" data-id="${r.id}" aria-label="Moins 10">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${s.n}" data-id="${r.id}" id="n-${r.id}" aria-label="Nombre de ${r.u}"><button data-d="10" data-id="${r.id}" aria-label="Plus 10">+</button><span>${r.u}</span></div>
     ${r.o?`<div class="opt">${r.o.map(([k,l])=>`<label><input type="checkbox" data-id="${r.id}" data-o="${k}"${s.o&&s.o[k]?" checked":""}> ${l}</label>`).join("")}</div>`:""}
