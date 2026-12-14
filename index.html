@@ -528,7 +528,7 @@ C.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const s
 document.getElementById("achat").addEventListener("click",e=>{if(e.target.id!=="cp")return;const A=document.getElementById("achat");navigator.clipboard.writeText(A._txt).then(()=>{e.target.textContent="Liste copiée"},()=>{e.target.textContent="Copie impossible"});setTimeout(()=>{e.target.textContent="Copier la liste"},2000)});
 draw();
 }
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 </script>
 </body>
 </html>
