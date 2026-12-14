@@ -213,11 +213,11 @@ ol{margin:6px 0 0;padding-left:1.4em}ol li{margin:5px 0}
 const M={agneau:["Poitrine d'agneau",7.00],boeuf:["Plat de côtes de bœuf",8.95],epaule:["Épaule de porc",3.35],epaule3d:["Épaule de porc désossée",6.95],gorge:["Gorge sans couenne",3.50],poitrine:["Poitrine de porc",4.10],poulet:["Filet de poulet",12.50],collier:["Bœuf pour haché",12],grasboeuf:["Gras de bœuf",3],bourguignon:["Bœuf bourguignon",14.95],rosbif:["Rosbif / cœur de tranche",12.67],sanglier:["Sanglier désossé",0],foiep:["Foie de porc",1.95]};
 const B={mouton:"Boyau de mouton (calibre 22/24)",porc:"Boyau de porc (calibre 30/32)",porc28:"Boyau de porc (calibre 28/30)"};
 const R=[
- {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"12 à 15 cm",h:2},
- {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"10 à 12 cm",h:2,o:[["vin","Au vin blanc"]]},
- {id:"chorizo",nom:"Chorizo",parKg:14,u:"chorizos",v:[["epaule",1270,880]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",12,"g"],["Paprika fumé piquant",3,"g"]],b:["porc",1.5],t:"8 à 10 cm",h:2,doux:1},
- {id:"toulouse",nom:"Saucisse de Toulouse",parKg:9,u:"saucisses",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",16,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"12 à 15 cm (ou en spirale)",h:1,o:[["vin","Au vin blanc"]]},
- {id:"toulcep",nom:"Toulouse cèpes et truffe",parKg:9,u:"saucisses",v:[["epaule",1140,790]],a:[["Eau glacée",80,"ml"],["Sel fin",14,"g"],["Piment d'Espelette",2,"g"],["Cèpes surgelés",160,"g"],["Truffe",17,"g"]],b:["porc",1.5],t:"12 à 15 cm",h:1,truffe:1},
+ {id:"merguez",nom:"Merguez",parKg:19,u:"merguez",v:[["agneau",650,440],["boeuf",720,440]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",13,"g"],["Cumin moulu grillé",5,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"22 cm",h:2},
+ {id:"chipo",nom:"Chipolatas",parKg:24,u:"chipolatas",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Piment d'Espelette",3,"g"]],b:["mouton",2.5],t:"22 cm",h:2,o:[["vin","Au vin blanc"]]},
+ {id:"chorizo",nom:"Chorizo",parKg:14,u:"chorizos",v:[["epaule",1270,880]],a:[["Eau glacée",90,"ml"],["Sel fin",15,"g"],["Paprika doux",12,"g"],["Paprika fumé piquant",3,"g"]],b:["porc",1.5],t:"11 cm",h:2,doux:1},
+ {id:"toulouse",nom:"Saucisse de Toulouse",parKg:9,u:"saucisses",v:[["epaule",1290,895]],a:[["Eau glacée",90,"ml"],["Sel fin",16,"g"],["Piment d'Espelette",3,"g"]],b:["porc",1.5],t:"15 cm (ou en spirale)",h:1,o:[["vin","Au vin blanc"]]},
+ {id:"toulcep",nom:"Toulouse cèpes et truffe",parKg:9,u:"saucisses",v:[["epaule",1140,790]],a:[["Eau glacée",80,"ml"],["Sel fin",14,"g"],["Piment d'Espelette",2,"g"],["Cèpes surgelés",160,"g"],["Truffe",17,"g"]],b:["porc",1.5],t:"15 cm",h:1,truffe:1},
  {id:"boudin",nom:"Boudin blanc",parKg:8,u:"boudins",v:[["poulet",220,220],["epaule",315,220],["gorge",220,220]],a:[["Lait entier",140,"ml"],["Crème entière liquide",50,"ml"],["Mie de pain sans croûte",65,"g"],["Œufs",2,"pc"],["Oignon",0.5,"oi"],["Beurre",2,"noix"],["Sel fin",10,"g"],["Piment d'Espelette",1,"g"],["Noix de muscade",1,"pin"]],b:["porc28",1.3],o:[["porto","Au porto"],["truffe","Cèpes et truffe"]]},
  {id:"pate",nom:"Pâté de sanglier",parKg:5,u:"bocaux de 350 g",v:[["sanglier",1000,1000],["gorge",685,685],["foiep",220,220]],a:[["Armagnac ou cognac",100,"ml"],["Sel fin",34,"g"],["Poivre moulu",6,"g"],["Échalotes",2,"pc"],["Gousses d'ail",4,"pc"],["Œufs",1,"pc"]],jar:1},
  {id:"ventreche",nom:"Ventrèche fraîche",parKg:13.5,u:"tranches",v:[["poitrine",1300,1000]],a:[],o:[["esp","Au piment d'Espelette"]]},
@@ -245,10 +245,10 @@ const ILL={
 const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 160 96" role="img" aria-label="Dessin : ${R.find(r=>r.id===id).nom}">${ILL[id]}</svg>`;
 
 const RE=5.8/7.5;R.forEach(r=>r.v.forEach(x=>{if(x[0]==="epaule")x[1]=Math.round(x[2]/RE)}));
-const LEN={merguez:13.5,chipo:11,chorizo:9,toulouse:13.5,toulcep:13.5},GPC={"22":4.2,"30":7.5};
+const LEN={merguez:22,chipo:22,chorizo:11,toulouse:15,toulcep:15},GPC={"22":4.2,"30":7.5};
 const CAL={merguez:"22",chipo:"22",chorizo:"30",toulouse:"30",toulcep:"30"};
 const setCal=(id,c)=>{const r=R.find(x=>x.id===id);CAL[id]=c;r.parKg=1000/(LEN[id]*GPC[c]);r.b=[c==="22"?"mouton":"porc",c==="22"?2.6:1.5]};
-for(const id in CAL)setCal(id,CAL[id]);
+for(const id in CAL)setCal(id,CAL[id]);R.find(x=>x.id==="boudin").parKg=1000/(15*6.6);
 const pw=r=>Math.round(1000/r.parKg);
 const st={};
 const PDEF=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[1]]));
